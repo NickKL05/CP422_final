@@ -111,24 +111,33 @@ def v2_files(start, end):
     return out
 
 
-def stage_files(files, staging_dir, threads=8, download=None):
+def stage_files(files, staging_dir, threads=4, download=None):
     """Download and unzip the 15-minute files into staging_dir, in parallel.
 
     Uses gdelt_common.download_and_extract, which skips files that are already there. GDELT sometimes has no file
     for a slot (HTTP 404). Those names go into `missing` instead of failing the run.
     Returns (results sorted by CSV name, missing ZIP names).
     """
+    import time
     import urllib.error
     from concurrent.futures import ThreadPoolExecutor
     download = download or gc.download_and_extract
 
-    def one(f):
-        try:
-            return download(f, staging_dir), None
-        except urllib.error.HTTPError as exc:
-            if exc.code == 404:
-                return None, f["name"]
-            raise
+    # Writes to a Unity Catalog volume sometimes fail for a moment on serverless (for example
+    # "OSError: [Errno 126] Required key not available"), so a file is retried a few times before the run fails.
+    # AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this retry. Reviewed and tested by Nick Kunde-Lenny.
+    def one(f, attempts=4):
+        for attempt in range(1, attempts + 1):
+            try:
+                return download(f, staging_dir), None
+            except urllib.error.HTTPError as exc:
+                if exc.code == 404:
+                    return None, f["name"]
+                raise
+            except OSError:
+                if attempt == attempts:
+                    raise
+                time.sleep(3 * attempt)
 
     with ThreadPoolExecutor(threads) as pool:
         pairs = list(pool.map(one, files))
