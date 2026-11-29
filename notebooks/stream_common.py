@@ -111,6 +111,10 @@ def v2_files(start, end):
     return out
 
 
+class VolumeAccessLost(RuntimeError):
+    """Raised by stage_files when so many volume writes fail that the session has likely lost volume access."""
+
+
 def stage_files(files, staging_dir, threads=4, download=None):
     """Download and unzip the 15-minute files into staging_dir, in parallel.
 
@@ -136,8 +140,18 @@ def stage_files(files, staging_dir, threads=4, download=None):
             except OSError:
                 pass
 
+    # If the session loses its volume credentials, every write fails. Retrying can't fix that, so once more than
+    # 5% of the files have failed (the notebook's limit anyway) the run stops with what to do.
+    lost = VolumeAccessLost(
+        f"writes to {staging_dir} keep failing, so this session has probably lost access to the volume. Detach and "
+        f"reattach the compute (or Restart Python), then run this cell again: files already staged are skipped.")
+    failed = []
+    max_failed = max(1, int(0.05 * len(files)))
+
     def one(f, attempts=4):
         for attempt in range(1, attempts + 1):
+            if len(failed) > max_failed:
+                raise lost
             try:
                 return download(f, staging_dir), None
             except urllib.error.HTTPError as exc:
@@ -147,6 +161,7 @@ def stage_files(files, staging_dir, threads=4, download=None):
             except OSError as exc:
                 remove_broken(f)
                 if attempt == attempts:
+                    failed.append(f["name"])
                     print(f"could not write {f['name']} to the volume after {attempts} tries ({exc}); "
                           f"counted as missing")
                     return None, f["name"]
