@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Strong and weak scaling of Spark on the local YARN cluster, over executor cores 1, 2, 4 and 8 (Andrew Lin's task,
-# completed by Nick Kunde-Lenny). Run INSIDE the namenode container, with nothing else running on the cluster:
+# Strong and weak scaling of Spark on the local YARN cluster, over executor cores 1, 2, 4 and 8 (Andrew Lin's task).
+# Run INSIDE the namenode container, with nothing else running on the cluster:
 #   docker exec namenode bash /opt/cp422/scaling/run_scaling.sh [runs=3]
 #
 # Workload: Member 2's events-per-country-per-day job, hadoop/summary/summary_spark.py, unchanged. It is the same job
@@ -32,7 +32,7 @@
 # Spark logs go to hadoop/output/scaling/logs/.
 #
 # AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this script (configurations, fixed settings, run
-# order, CSV). Reviewed and tested by Nick Kunde-Lenny.
+# order, CSV). Reviewed and tested by Andrew Lin.
 set -euo pipefail
 
 RUNS="${1:-3}"

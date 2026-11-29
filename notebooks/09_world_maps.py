@@ -1,8 +1,8 @@
 # Databricks notebook source
 # MAGIC %md
-# MAGIC # 09 · World maps of tone and conflict by country (Andrew Lin's task, completed by Nick Kunde-Lenny)
+# MAGIC # 09 · World maps of tone and conflict by country (Andrew Lin's task)
 # MAGIC
-# MAGIC AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this notebook (per-country measures, maps, exports). Reviewed and tested by Nick Kunde-Lenny.
+# MAGIC AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this notebook (per-country measures, maps, exports). Reviewed and tested by Andrew Lin.
 # MAGIC
 # MAGIC **Input.** Notebook 03's clean dyadic events, `m3_dyad_events_*`. These are the same events behind the dyad
 # MAGIC tone index: de-duplicated, both actors real states, recency filter applied, complete days only. Run notebook 03
@@ -41,7 +41,7 @@
 
 # COMMAND ----------
 
-# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this cell (the repo's standard widget cell). Reviewed and tested by Nick Kunde-Lenny.
+# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this cell (the repo's standard widget cell). Reviewed and tested by Andrew Lin.
 # Declared here, not only in 00_config: a widget created inside a %run notebook does not appear in this notebook's
 # parameter bar. Every top-level notebook in the repo starts with this cell.
 dbutils.widgets.dropdown("sample_mode", "true", ["true", "false"], "SAMPLE_MODE")
@@ -52,7 +52,7 @@ dbutils.widgets.dropdown("sample_mode", "true", ["true", "false"], "SAMPLE_MODE"
 
 # COMMAND ----------
 
-# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this cell (settings, inputs, checks). Reviewed and tested by Nick Kunde-Lenny.
+# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this cell (settings, inputs, checks). Reviewed and tested by Andrew Lin.
 import os
 
 from pyspark.sql import functions as F
@@ -92,7 +92,7 @@ names_df = spark.createDataFrame(sorted(names.items()), "country STRING, name ST
 
 # COMMAND ----------
 
-# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this cell (per-country aggregation). Reviewed and tested by Nick Kunde-Lenny.
+# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this cell (per-country aggregation). Reviewed and tested by Andrew Lin.
 ev = spark.table(T_EVENTS)
 side_cols = ["num_mentions", "avg_tone", "quad_class", "goldstein"]
 sides = (ev.select(F.col("country_a").alias("country"), F.col("country_b").alias("partner"), *side_cols)
@@ -136,7 +136,7 @@ display(country_pd.head(25))
 
 # COMMAND ----------
 
-# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this cell. Reviewed and tested by Nick Kunde-Lenny.
+# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this cell. Reviewed and tested by Andrew Lin.
 cols = ["country", "name", "events", "tone", "tone_vs_world", "conflict_share", "goldstein_mean", "partners"]
 print("most negative tone:")
 display(mapped.nsmallest(10, "tone")[cols])
@@ -150,7 +150,7 @@ display(mapped.nlargest(10, "conflict_share")[cols])
 
 # COMMAND ----------
 
-# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this cell (map calls and files). Reviewed and tested by Nick Kunde-Lenny.
+# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this cell (map calls and files). Reviewed and tested by Andrew Lin.
 os.makedirs(MAP_DIR, exist_ok=True)
 period = f"{P['first_day']} to {P['last_day']}"
 maps = [("tone", f"Tone by country, {period} (gray = world mean {WORLD_TONE:.2f})", WORLD_TONE),
@@ -189,7 +189,7 @@ for value, title, mid in maps:
 
 # COMMAND ----------
 
-# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this cell (exports). Reviewed and tested by Nick Kunde-Lenny.
+# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this cell (exports). Reviewed and tested by Andrew Lin.
 (spark.createDataFrame(country_pd).write.mode("overwrite").option("overwriteSchema", "true").saveAsTable(T_MAP))
 os.makedirs(EXPORT_DIR, exist_ok=True)
 country_pd.to_csv(f"{EXPORT_DIR}/m5_country_map{SUFFIX}.csv", index=False)

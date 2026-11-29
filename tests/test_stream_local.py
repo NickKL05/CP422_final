@@ -22,7 +22,7 @@ HDFS, so the standalone container overrides the master, the file system and the 
     --conf spark.sql.ansi.enabled=true --conf spark.sql.session.timeZone=UTC \
     tests/test_stream_local.py
 
-AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this test. Reviewed and run by Nick Kunde-Lenny.
+AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this test. Reviewed and run by Andrew Lin.
 """
 import datetime as dt
 import shutil

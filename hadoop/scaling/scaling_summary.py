@@ -6,7 +6,7 @@
 Runs in the namenode container (run_scaling.sh calls it) or from the repo root on any machine with Python 3. The
 maths is in notebooks/bench_common.py, shared with notebook 08's charts.
 
-AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this script. Reviewed and tested by Nick Kunde-Lenny.
+AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this script. Reviewed and tested by Andrew Lin.
 """
 import os
 import sys

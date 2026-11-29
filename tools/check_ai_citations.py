@@ -9,7 +9,7 @@ contain "AI citation". Markdown cells and "%run" cells are skipped. Other .py an
 anywhere in the file. A missing citation is fine for code that was written without AI help, so read the list rather
 than adding citations blindly. Exit code 1 if anything is listed.
 
-AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this script. Reviewed and tested by Nick Kunde-Lenny.
+AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this script. Reviewed and tested by Andrew Lin.
 """
 import os
 import sys

@@ -1,8 +1,8 @@
 # Databricks notebook source
 # MAGIC %md
-# MAGIC # 07 · Streaming tone alerts (Andrew Lin's task, completed by Nick Kunde-Lenny)
+# MAGIC # 07 · Streaming tone alerts (Andrew Lin's task)
 # MAGIC
-# MAGIC AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this notebook (replay design, tick loop, checks, charts). Reviewed and tested by Nick Kunde-Lenny.
+# MAGIC AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this notebook (replay design, tick loop, checks, charts). Reviewed and tested by Andrew Lin.
 # MAGIC
 # MAGIC A Structured Streaming job replays GDELT 2.0 **15-minute files** through a landing folder, as if they were
 # MAGIC arriving live. Each micro-batch updates the **dyad tone index** and raises an **alert** when a dyad's tone
@@ -41,7 +41,7 @@
 
 # COMMAND ----------
 
-# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this cell (the repo's standard widget cell). Reviewed and tested by Nick Kunde-Lenny.
+# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this cell (the repo's standard widget cell). Reviewed and tested by Andrew Lin.
 # Declared here, not only in 00_config: a widget created inside a %run notebook does not appear in this notebook's
 # parameter bar. Every top-level notebook in the repo starts with this cell.
 dbutils.widgets.dropdown("sample_mode", "true", ["true", "false"], "SAMPLE_MODE")
@@ -68,7 +68,7 @@ dbutils.widgets.dropdown("sample_mode", "true", ["true", "false"], "SAMPLE_MODE"
 
 # COMMAND ----------
 
-# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this cell (replay settings, table and folder names). Reviewed and tested by Nick Kunde-Lenny.
+# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this cell (replay settings, table and folder names). Reviewed and tested by Andrew Lin.
 import time
 
 from pyspark.sql import functions as F
@@ -112,7 +112,7 @@ print(f"SAMPLE_MODE={SAMPLE_MODE}  replay {REPLAY_START} .. {REPLAY_END} UTC  ba
 
 # COMMAND ----------
 
-# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this cell. Reviewed and tested by Nick Kunde-Lenny.
+# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this cell. Reviewed and tested by Andrew Lin.
 T_M3_PARAMS = T("m3_run_params")
 if spark.catalog.tableExists(T_M3_PARAMS):
     RECENCY_DAYS = int(spark.table(T_M3_PARAMS).select("recency_days").first()[0])
@@ -132,7 +132,7 @@ print(f"recency window N = {RECENCY_DAYS} days ({n_source})")
 
 # COMMAND ----------
 
-# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this cell. Reviewed and tested by Nick Kunde-Lenny.
+# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this cell. Reviewed and tested by Andrew Lin.
 files = sc.v2_files(REPLAY_START, REPLAY_END)
 t0 = time.time()
 staged, missing = sc.stage_files(files, STAGING)
@@ -162,7 +162,7 @@ assert len(staged) >= 0.95 * len(files), "more than 5% of the slots are missing;
 
 # COMMAND ----------
 
-# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this cell (reset, table creation, stream definition). Reviewed and tested by Nick Kunde-Lenny.
+# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this cell (reset, table creation, stream definition). Reviewed and tested by Andrew Lin.
 if RESET:
     sc.drop_tables(spark, TABLES)
     spark.sql(f"DROP TABLE IF EXISTS {T_PROGRESS}")
@@ -197,7 +197,7 @@ def run_stream():
 
 # COMMAND ----------
 
-# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this cell (tick loop and per-tick report). Reviewed and tested by Nick Kunde-Lenny.
+# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this cell (tick loop and per-tick report). Reviewed and tested by Andrew Lin.
 ticks = sc.replay_ticks([r["name"] for r in staged], BACKLOG_DAYS * sc.FILES_PER_DAY, TICK_FILES)
 progress, seen_alerts, backlog_batches = [], set(), 0
 replay_t0 = time.time()
@@ -233,7 +233,7 @@ print(f"replay finished in {time.time() - replay_t0:.0f}s")
 
 # COMMAND ----------
 
-# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this cell. Reviewed and tested by Nick Kunde-Lenny.
+# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this cell. Reviewed and tested by Andrew Lin.
 progress_df = sc.progress_frame(spark, [p for p in progress if p["num_input_rows"]])
 progress_df.write.mode("overwrite").option("overwriteSchema", "true").saveAsTable(T_PROGRESS)
 progress_pd = progress_df.toPandas()
@@ -250,7 +250,7 @@ print(f"{len(batches_pd)} micro-batches, {batches_pd['input_rows'].sum():,} rows
 
 # COMMAND ----------
 
-# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this cell (chart call). Reviewed and tested by Nick Kunde-Lenny.
+# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this cell (chart call). Reviewed and tested by Andrew Lin.
 fig = pc.stream_batches_chart(batches_pd, backlog_batches=backlog_batches)
 display(fig)
 
@@ -264,7 +264,7 @@ display(fig)
 
 # COMMAND ----------
 
-# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this cell. Reviewed and tested by Nick Kunde-Lenny.
+# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this cell. Reviewed and tested by Andrew Lin.
 names = spark.createDataFrame(sorted(dc.load_lookups()["countries"].items()), "code STRING, name STRING")
 alerts_df = (spark.table(TABLES["alerts"])
              .join(F.broadcast(names.select(F.col("code").alias("country_a"), F.col("name").alias("name_a"))),
@@ -281,7 +281,7 @@ print(f"{len(alerts_pd)} alerts")
 
 # COMMAND ----------
 
-# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this cell (chart call). Reviewed and tested by Nick Kunde-Lenny.
+# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this cell (chart call). Reviewed and tested by Andrew Lin.
 index_pd = spark.table(TABLES["index"]).select("dyad", "event_date", "tone_wmean_day", "n_events").toPandas()
 if len(alerts_pd):
     display(pc.alert_curves_chart(index_pd, alerts_pd, top=3, baseline_days=ALERT["baseline_days"]))
@@ -298,7 +298,7 @@ else:
 
 # COMMAND ----------
 
-# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this cell. Reviewed and tested by Nick Kunde-Lenny.
+# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this cell. Reviewed and tested by Andrew Lin.
 import os
 os.makedirs(EXPORT_DIR, exist_ok=True)
 for name, frame in {"stream_alerts": alerts_pd, "stream_batches": batches_pd, "stream_progress": progress_pd}.items():

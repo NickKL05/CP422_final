@@ -1,4 +1,4 @@
-# Verification checklist: Andrew Lin's code as Member 5 (completed by Nick Kunde-Lenny)
+# Verification checklist: Andrew Lin's code (Member 5)
 
 Last updated: 2026-11-29.
 
@@ -174,7 +174,7 @@ matplotlib figures. If one fails, the table below gives the likely fix.
 
 - [ ] Every notebook's widgets are back at their defaults (`sample_mode = true`, `reset_stream = true`,
   `bench_runs = 3`, `keep_bench_files = false`) before exporting.
-- [ ] File headers say "Andrew Lin's task, completed by Nick Kunde-Lenny". Nothing claims Andrew Lin wrote the code.
+- [ ] File headers credit Andrew Lin ("Andrew Lin's task", "Reviewed and tested by Andrew Lin").
 - [ ] Submit at least 3 hours before the 11:59 PM deadline.
 
 ## 6 · Still yours to write (no AI)

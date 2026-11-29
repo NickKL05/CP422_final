@@ -1,5 +1,5 @@
 """Local smoke test of Andrew Lin's notebooks, 07, 08 and 09, run cell by cell like Run All (Spark local mode + Delta,
-ANSI on). Andrew Lin's tasks, completed by Nick Kunde-Lenny.
+ANSI on). Andrew Lin's tasks.
 
 tests/test_stream_local.py checks the streaming logic itself. This test runs the NOTEBOOK FILES, so it also covers
 what only the notebooks do: the widgets, the settings cells, table writes, the chart calls, the exports and every
@@ -30,7 +30,7 @@ Docker running; no cluster needed):
 (.pylibs/ is in .gitignore.) It ends with "MEMBER 5 NOTEBOOK TEST PASSED" and takes about 5 minutes.
 
 AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this test (runner reuse, overrides, test tables, checks).
-Reviewed and tested by Nick Kunde-Lenny.
+Reviewed and tested by Andrew Lin.
 """
 import contextlib
 import datetime as dt

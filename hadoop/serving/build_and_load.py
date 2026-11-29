@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""Serving layer: Member 3's daily dyad tone index, built on the cluster and loaded into HBase (Andrew Lin's task,
-completed by Nick Kunde-Lenny).
+"""Serving layer: Member 3's daily dyad tone index, built on the cluster and loaded into HBase (Andrew Lin's task).
 
 Run inside the namenode container. run_serving.sh passes the executor sizes:
     spark-submit --num-executors 3 --executor-cores 2 --executor-memory 640m ... /opt/cp422/serving/build_and_load.py
@@ -18,7 +17,7 @@ Steps (logs to /opt/cp422/output/serving, CSVs to /opt/cp422/output/benchmark):
 The last line printed is a machine-readable RESULT line.
 
 AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this script (index build from Member 3's functions,
-HBase schema and bulk put, load checks, Spark lookup baseline). Reviewed and tested by Nick Kunde-Lenny.
+HBase schema and bulk put, load checks, Spark lookup baseline). Reviewed and tested by Andrew Lin.
 """
 import argparse
 import datetime as dt

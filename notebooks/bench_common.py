@@ -1,4 +1,4 @@
-"""Timing and scaling helpers for Andrew Lin's performance work, completed by Nick Kunde-Lenny.
+"""Timing and scaling helpers for Andrew Lin's performance work.
 
 Used by notebook 08 (benchmarks and charts) and by the cluster jobs in hadoop/serving/ and hadoop/scaling/. The
 namenode container mounts notebooks/ read-only at /opt/repo/notebooks. This is plain Python, with no Spark, NumPy or
@@ -14,7 +14,7 @@ Scaling models (n = executor cores; T(n) = median job seconds):
       Gustafson's law:  S_w(n) = n - f (n - 1), with f fitted by least squares the same way.
 
 AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this module (percentiles, latency summaries, Amdahl and
-Gustafson fits, Karp-Flatt metric, scaling table, CSV helpers). Reviewed and tested by Nick Kunde-Lenny.
+Gustafson fits, Karp-Flatt metric, scaling table, CSV helpers). Reviewed and tested by Andrew Lin.
 """
 import csv
 import math

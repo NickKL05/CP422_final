@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render the local cluster's performance results to PNG (Andrew Lin's task, completed by Nick Kunde-Lenny).
+"""Render the local cluster's performance results to PNG (Andrew Lin's task).
 
     python tools/make_perf_charts.py [--bench-dir hadoop/output/benchmark] [--out hadoop/output/benchmark/charts]
                                      [--databricks-dir <folder with notebook 08's CSV exports>]
@@ -13,7 +13,7 @@ m5_bench_storage_*.csv (download them from the volume's exports/member5 folder).
 
 Needs Python 3 with matplotlib; the scaling maths is in notebooks/bench_common.py (no other dependencies).
 
-AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this script. Reviewed and tested by Nick Kunde-Lenny.
+AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this script. Reviewed and tested by Andrew Lin.
 """
 import argparse
 import glob

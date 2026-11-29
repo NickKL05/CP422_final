@@ -1,8 +1,8 @@
 # Databricks notebook source
 # MAGIC %md
-# MAGIC # 08 · Benchmarks and performance charts (Andrew Lin's task, completed by Nick Kunde-Lenny)
+# MAGIC # 08 · Benchmarks and performance charts (Andrew Lin's task)
 # MAGIC
-# MAGIC AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this notebook (benchmark design, timing harness, charts). Reviewed and tested by Nick Kunde-Lenny.
+# MAGIC AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this notebook (benchmark design, timing harness, charts). Reviewed and tested by Andrew Lin.
 # MAGIC
 # MAGIC Part 1 runs on Databricks:
 # MAGIC 1. **Runtime vs data size:** 1, 2, 4, 8 and 16 days of the October sample.
@@ -40,7 +40,7 @@
 
 # COMMAND ----------
 
-# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this cell (the repo's standard widget cell). Reviewed and tested by Nick Kunde-Lenny.
+# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this cell (the repo's standard widget cell). Reviewed and tested by Andrew Lin.
 # Declared here, not only in 00_config: a widget created inside a %run notebook does not appear in this notebook's
 # parameter bar. Every top-level notebook in the repo starts with this cell.
 dbutils.widgets.dropdown("sample_mode", "true", ["true", "false"], "SAMPLE_MODE")
@@ -51,7 +51,7 @@ dbutils.widgets.dropdown("sample_mode", "true", ["true", "false"], "SAMPLE_MODE"
 
 # COMMAND ----------
 
-# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this cell (settings, names, paths). Reviewed and tested by Nick Kunde-Lenny.
+# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this cell (settings, names, paths). Reviewed and tested by Andrew Lin.
 import datetime as dt
 import os
 import time
@@ -97,7 +97,7 @@ print(f"SAMPLE_MODE={SAMPLE_MODE}  sizes {SIZES} days  partitions {PARTITIONS}  
 
 # COMMAND ----------
 
-# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this cell (download, Parquet copy, storage sizes). Reviewed and tested by Nick Kunde-Lenny.
+# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this cell (download, Parquet copy, storage sizes). Reviewed and tested by Andrew Lin.
 from concurrent.futures import ThreadPoolExecutor
 
 days = [BENCH_START + dt.timedelta(days=i) for i in range(max(SIZES))]
@@ -142,7 +142,7 @@ display(storage_pd)
 
 # COMMAND ----------
 
-# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this cell (sources, workloads, equivalence check). Reviewed and tested by Nick Kunde-Lenny.
+# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this cell (sources, workloads, equivalence check). Reviewed and tested by Andrew Lin.
 lk = dc.load_lookups()
 eventcodes_df = spark.createDataFrame(sorted(lk["eventcodes"].items()), "code STRING, description STRING")
 
@@ -195,7 +195,7 @@ print(f"timed runs execute into the '{sink}' sink")
 
 # COMMAND ----------
 
-# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this cell (timing loop). Reviewed and tested by Nick Kunde-Lenny.
+# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this cell (timing loop). Reviewed and tested by Andrew Lin.
 runs = []
 
 
@@ -234,7 +234,7 @@ print(f"size experiment: {time.time() - t_all:.0f}s")
 
 # COMMAND ----------
 
-# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this cell. Reviewed and tested by Nick Kunde-Lenny.
+# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this cell. Reviewed and tested by Andrew Lin.
 def set_shuffle(n):
     try:
         spark.conf.set("spark.sql.shuffle.partitions", str(n))
@@ -272,7 +272,7 @@ print(f"partition experiment: {time.time() - t0:.0f}s   (spark.sql.shuffle.parti
 
 # COMMAND ----------
 
-# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this cell (result tables and export). Reviewed and tested by Nick Kunde-Lenny.
+# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this cell (result tables and export). Reviewed and tested by Andrew Lin.
 runs_pd = pd.DataFrame(runs)
 summary_pd = (runs_pd
               .groupby(["experiment", "workload", "format", "days", "input_rows", "partitions"], as_index=False)
@@ -288,7 +288,7 @@ display(summary_pd)
 
 # COMMAND ----------
 
-# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this cell (chart calls). Reviewed and tested by Nick Kunde-Lenny.
+# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this cell (chart calls). Reviewed and tested by Andrew Lin.
 charts = {"runtime_vs_size": pc.size_chart(summary_pd), "csv_vs_parquet": pc.format_chart(summary_pd, storage_pd),
           "shuffle_partitions": pc.partitions_chart(summary_pd)}
 for name, fig in charts.items():
@@ -312,7 +312,7 @@ print(f"charts saved to {CHART_DIR}")
 
 # COMMAND ----------
 
-# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this cell. Reviewed and tested by Nick Kunde-Lenny.
+# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this cell. Reviewed and tested by Andrew Lin.
 BENCH_DIR = gc.repo_path("hadoop", "output", "benchmark")
 print(f"cluster results from {BENCH_DIR}")
 
@@ -357,7 +357,7 @@ else:
 
 # COMMAND ----------
 
-# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this cell. Reviewed and tested by Nick Kunde-Lenny.
+# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this cell. Reviewed and tested by Andrew Lin.
 if not KEEP_FILES:
     dbutils.fs.rm(BENCH_ROOT, recurse=True)
     print(f"deleted {BENCH_ROOT} (set keep_bench_files=true to keep it for a re-run)")

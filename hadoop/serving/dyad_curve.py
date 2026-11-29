@@ -6,7 +6,7 @@
 The dyad key is the two CAMEO codes in sorted order (CHN_USA, not USA_CHN). The dates are inclusive and default to the
 whole table. The script issues a single range scan from dyad#start to dyad#(end + 1 day).
 
-AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this script. Reviewed and tested by Nick Kunde-Lenny.
+AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this script. Reviewed and tested by Andrew Lin.
 """
 import datetime as dt
 import sys

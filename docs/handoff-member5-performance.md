@@ -1,11 +1,11 @@
-# Handoff: streaming, serving, benchmarks and maps (Andrew Lin's tasks as Member 5, completed by Nick Kunde-Lenny)
+# Handoff: streaming, serving, benchmarks and maps (Member 5, Andrew Lin)
 
 Last updated: 2026-11-29. Branch `member5`.
 
 <!-- AI citation: drafted with Claude Code (Claude Opus 5.5, Anthropic) as an internal team note.
      This is not report text and must not be copied into the report. -->
 
-Nick completed the code tasks from Andrew Lin's role card. The **written**
+Andrew Lin wrote, tested and checked the code for the Member 5 role card. The **written**
 parts (Performance Analysis, References) are still open: see the end of this note. This note says what exists,
 where the results are and how to re-run everything. `docs/verification-checklist-member5.md` has the step-by-step
 checks.

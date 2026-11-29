@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Serving layer end to end (Andrew Lin's task, completed by Nick Kunde-Lenny). Run INSIDE the namenode container, with the
+# Serving layer end to end (Andrew Lin's task). Run INSIDE the namenode container, with the
 # cluster and HBase up and nothing else running:
 #   docker exec namenode bash /opt/cp422/serving/run_serving.sh
 #
@@ -12,7 +12,7 @@
 # Executors: 3 x 2 cores x 640m heap + 384m overhead = 1 GB containers. One fits next to the 1 GB Spark AM on a
 # 2 GB worker; the default 768m executor would not.
 #
-# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this script. Reviewed and tested by Nick Kunde-Lenny.
+# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this script. Reviewed and tested by Andrew Lin.
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"

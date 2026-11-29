@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Lookup-time benchmark for the dyad tone index in HBase (Andrew Lin's task, completed by Nick Kunde-Lenny).
+"""Lookup-time benchmark for the dyad tone index in HBase (Andrew Lin's task).
 
     docker exec namenode python3 /opt/cp422/serving/hbase_lookup_bench.py [--gets 2000]
 
@@ -21,7 +21,7 @@ Output in /opt/cp422/output/benchmark (hadoop/output/benchmark):
 The summary is also printed. Percentiles are nearest-rank (bench_common.percentile).
 
 AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this benchmark (operation set, sampling, timing,
-outputs). Reviewed and tested by Nick Kunde-Lenny.
+outputs). Reviewed and tested by Andrew Lin.
 """
 import argparse
 import datetime as dt

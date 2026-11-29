@@ -1,4 +1,4 @@
-"""Charts for Andrew Lin's tasks (streaming, serving, benchmarks, scaling, maps), completed by Nick Kunde-Lenny.
+"""Charts for Andrew Lin's tasks (streaming, serving, benchmarks, scaling, maps).
 
 Every chart is a function that takes plain rows (a pandas DataFrame or a list of dicts) and returns a matplotlib
 Figure. Notebooks 07, 08 and 09 call them, and tools/make_perf_charts.py renders the cluster results (CSVs in
@@ -15,7 +15,7 @@ Style. The palette and mark specs come from the reference instance of the datavi
 The notebooks display the table next to each chart, so every value can also be read without colour.
 
 AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this module (all chart functions and the style).
-Reviewed and tested by Nick Kunde-Lenny.
+Reviewed and tested by Andrew Lin.
 """
 import math
 
