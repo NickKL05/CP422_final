@@ -123,9 +123,19 @@ def stage_files(files, staging_dir, threads=4, download=None):
     from concurrent.futures import ThreadPoolExecutor
     download = download or gc.download_and_extract
 
-    # Writes to a Unity Catalog volume sometimes fail for a moment on serverless (for example
-    # "OSError: [Errno 126] Required key not available"), so a file is retried a few times before the run fails.
+    # Writes to a Unity Catalog volume sometimes fail on serverless (for example "OSError: [Errno 126] Required key
+    # not available"), and a failed write can leave a broken file behind that fails every later attempt. So the
+    # broken file is removed before each retry, and a file that still can't be written is listed as missing (like a
+    # slot GDELT never published) instead of stopping the run; the notebook allows up to 5% missing slots.
     # AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this retry. Reviewed and tested by Nick Kunde-Lenny.
+    def remove_broken(f):
+        csv_path = os.path.join(staging_dir, f["name"][:-4])
+        for path in (csv_path, csv_path + ".part"):
+            try:
+                os.remove(path)
+            except OSError:
+                pass
+
     def one(f, attempts=4):
         for attempt in range(1, attempts + 1):
             try:
@@ -134,9 +144,12 @@ def stage_files(files, staging_dir, threads=4, download=None):
                 if exc.code == 404:
                     return None, f["name"]
                 raise
-            except OSError:
+            except OSError as exc:
+                remove_broken(f)
                 if attempt == attempts:
-                    raise
+                    print(f"could not write {f['name']} to the volume after {attempts} tries ({exc}); "
+                          f"counted as missing")
+                    return None, f["name"]
                 time.sleep(3 * attempt)
 
     with ThreadPoolExecutor(threads) as pool:
