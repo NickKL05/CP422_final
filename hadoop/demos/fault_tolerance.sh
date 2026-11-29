@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# (A&B) Fault-tolerance demo. Run on the HOST (Git Bash), from the hadoop/ folder:
+# Fault-tolerance demo. Run on the HOST (Git Bash), from the hadoop/ folder:
 #   bash demos/fault_tolerance.sh            # stops only the DataNode daemon on worker3
 #   bash demos/fault_tolerance.sh --container # stops the whole worker3 container (DataNode + NodeManager)
 #

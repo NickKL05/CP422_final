@@ -89,7 +89,7 @@ docker exec namenode bash /opt/cp422/demos/locality.sh
 - `output/locality_counters.txt`: `Data-local map tasks` vs `Rack-local map tasks` from a row-count
   MapReduce job over the same blocks (one map per block). The row total should match the ingestion manifest.
 
-## 4. (A&B) Fault tolerance: lose a DataNode mid-job
+## 4. Fault tolerance: lose a DataNode mid-job
 
 Run from **Git Bash on the host**, inside `hadoop/`:
 

@@ -18,8 +18,8 @@ checks.
 | Dyad curves in HBase (`dyad#date` key) and lookup times | `hadoop/serving/` | run on the cluster: results in `hadoop/output/serving/` and `hadoop/output/benchmark/` |
 | Benchmark harness: runtime vs data size, partitions, CSV vs Parquet | `notebooks/08_benchmarks.py` | tested locally; not yet run on Databricks |
 | All performance charts | `notebooks/perf_charts.py`, `tools/make_perf_charts.py` | cluster charts in `hadoop/output/benchmark/charts/`; Databricks charts are written by notebooks 07–09 |
-| (A&B) Scaling study: strong and weak, executor cores 1/2/4/8, speedup and efficiency vs Amdahl | `hadoop/scaling/` | run on the cluster: `hadoop/output/benchmark/scaling_*` |
-| (A&B) World maps of tone and conflict by country | `notebooks/09_world_maps.py` | tested locally; not yet run on Databricks |
+| Scaling study: strong and weak, executor cores 1/2/4/8, speedup and efficiency vs Amdahl | `hadoop/scaling/` | run on the cluster: `hadoop/output/benchmark/scaling_*` |
+| World maps of tone and conflict by country | `notebooks/09_world_maps.py` | tested locally; not yet run on Databricks |
 
 **Run order on Databricks** (each notebook starts with the `sample_mode` widget and `%run ./00_config`, and writes
 `_sample` or `_full` tables): `01` → `02` → `03` → `07` → `08` → `09`. Notebook 07 takes the recency window N from

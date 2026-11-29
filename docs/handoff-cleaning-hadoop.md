@@ -19,7 +19,7 @@ Nick's PC.
   most GDELT events have no country for one of the two actors.
 - **No recency rule in the table.** Old events (`SQLDATE` up to ~10 years before `DATEADDED`) are still there.
   Filter `0 <= datediff(DATEADDED, SQLDATE) <= N` yourself; Neel Patel chooses N from the data.
-- **Audit:** `workspace.gdelt.clean_audit`, rows affected by each rule per file month (the A&B data-quality audit).
+- **Audit:** `workspace.gdelt.clean_audit`, rows affected by each rule per file month.
 - **Codes stay STRING** (`EventCode` `"010"`, not 10). `GLOBALEVENTID` is a STRING too. Dates are DATE.
 - Run the notebook after `01_load_gdelt`. It replaces only the months it processes (sample mode: October 2026).
 

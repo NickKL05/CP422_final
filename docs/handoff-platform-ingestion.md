@@ -138,7 +138,7 @@ Anything under `hadoop/` in the repo appears at `/opt/cp422` inside `namenode` a
 - **MapReduce ingestion:** 31/31 files, 3,195,940 rows, 48 s, split 10/10/11 files across the 3 workers.
 - **Block placement:** 53 blocks × 2 replicas, spread 34/33/33% across the DataNodes.
 - **Data locality:** 52 of 53 map tasks data-local, 1 rack-local.
-- **Fault tolerance (A&B):** a worker's DataNode was stopped mid-job. The NameNode declared it dead at 95 s, re-replicated all affected blocks by 169 s, and the job finished at 229 s with the correct 3,195,940 rows.
+- **Fault tolerance:** a worker's DataNode was stopped mid-job. The NameNode declared it dead at 95 s, re-replicated all affected blocks by 169 s, and the job finished at 229 s with the correct 3,195,940 rows.
 
 ## Notes for each member
 

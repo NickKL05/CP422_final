@@ -88,6 +88,13 @@ T_WEIGHTS, T_LEADLAG, T_BACKTEST = T("m4_feature_weights"), T("m4_lead_lag"), T(
 T_CURVE, T_PARAMS = T("m4_learning_curve"), T("m4_run_params")
 MODEL_PATH = f"{VOLUME_ROOT}/models/m4_escalation_model{SUFFIX}"
 
+# On serverless (Spark Connect), Spark ML caches the training data during fitting and CrossValidator, and it
+# refuses to run unless SPARKML_TEMP_DFS_PATH points at a Unity Catalog volume folder.
+# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this setting. Reviewed and tested by Nick Kunde-Lenny.
+SPARKML_TMP = f"{VOLUME_ROOT}/tmp/sparkml"
+os.makedirs(SPARKML_TMP, exist_ok=True)
+os.environ["SPARKML_TEMP_DFS_PATH"] = SPARKML_TMP
+
 def save(df, table):
     """Overwrite a result table. overwriteSchema lets a re-run with changed columns replace the old table cleanly."""
     df.write.mode("overwrite").option("overwriteSchema", "true").saveAsTable(table)
