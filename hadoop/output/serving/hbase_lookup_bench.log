@@ -1,0 +1,10 @@
+30,368 row keys listed in 0.2s
+get_row          n= 2000  p50    0.43 ms  p95    0.50 ms  p99    0.61 ms  max     2.55 ms  rows/call 1
+get_one_column   n= 2000  p50    0.41 ms  p95    0.51 ms  p99    0.63 ms  max     2.48 ms  rows/call 1
+get_missing      n=  500  p50    0.39 ms  p95    0.45 ms  p99    0.52 ms  max     1.71 ms  rows/call 0
+multi_get_100    n=  100  p50    4.52 ms  p95   10.25 ms  p99   18.08 ms  max    27.81 ms  rows/call 100
+scan_dyad_7days  n=  300  p50    0.98 ms  p95    1.17 ms  p99    2.24 ms  max     3.06 ms  rows/call 3
+scan_dyad_month  n=  300  p50    0.92 ms  p95    1.23 ms  p99    1.51 ms  max     2.73 ms  rows/call 2
+scan_busy_dyad_month n=  300  p50    1.28 ms  p95    1.50 ms  p99    7.25 ms  max    24.02 ms  rows/call 24
+checks: every get_row/get_one_column returned a row: True; every get_missing returned none: True
+wrote /opt/cp422/output/benchmark/hbase_lookup_latency.csv and hbase_lookup_samples.csv

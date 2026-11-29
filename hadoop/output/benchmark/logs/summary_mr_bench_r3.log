@@ -1,0 +1,108 @@
+packageJobJar: [/tmp/hadoop-unjar6413094617042433792/] [] /tmp/streamjob6016014881043954733.jar tmpDir=null
+2026-11-29 15:51:10,385 INFO client.DefaultNoHARMFailoverProxyProvider: Connecting to ResourceManager at namenode/172.18.0.2:8032
+2026-11-29 15:51:10,492 INFO client.DefaultNoHARMFailoverProxyProvider: Connecting to ResourceManager at namenode/172.18.0.2:8032
+2026-11-29 15:51:10,612 INFO mapreduce.JobResourceUploader: Disabling Erasure Coding for path: /tmp/hadoop-yarn/staging/root/.staging/job_1795964829781_0054
+2026-11-29 15:51:10,850 INFO mapred.FileInputFormat: Total input files to process : 31
+2026-11-29 15:51:10,907 INFO mapreduce.JobSubmitter: number of splits:53
+2026-11-29 15:51:10,971 INFO mapreduce.JobSubmitter: Submitting tokens for job: job_1795964829781_0054
+2026-11-29 15:51:10,971 INFO mapreduce.JobSubmitter: Executing with tokens: []
+2026-11-29 15:51:11,069 INFO conf.Configuration: resource-types.xml not found
+2026-11-29 15:51:11,069 INFO resource.ResourceUtils: Unable to find 'resource-types.xml'.
+2026-11-29 15:51:11,102 INFO impl.YarnClientImpl: Submitted application application_1795964829781_0054
+2026-11-29 15:51:11,121 INFO mapreduce.Job: The url to track the job: http://namenode:8088/proxy/application_1795964829781_0054/
+2026-11-29 15:51:11,123 INFO mapreduce.Job: Running job: job_1795964829781_0054
+2026-11-29 15:51:15,161 INFO mapreduce.Job: Job job_1795964829781_0054 running in uber mode : false
+2026-11-29 15:51:15,162 INFO mapreduce.Job:  map 0% reduce 0%
+2026-11-29 15:51:21,247 INFO mapreduce.Job:  map 9% reduce 0%
+2026-11-29 15:51:22,251 INFO mapreduce.Job:  map 17% reduce 0%
+2026-11-29 15:51:26,268 INFO mapreduce.Job:  map 21% reduce 0%
+2026-11-29 15:51:28,278 INFO mapreduce.Job:  map 26% reduce 0%
+2026-11-29 15:51:30,287 INFO mapreduce.Job:  map 38% reduce 0%
+2026-11-29 15:51:33,317 INFO mapreduce.Job:  map 43% reduce 0%
+2026-11-29 15:51:36,333 INFO mapreduce.Job:  map 51% reduce 0%
+2026-11-29 15:51:38,361 INFO mapreduce.Job:  map 58% reduce 6%
+2026-11-29 15:51:40,369 INFO mapreduce.Job:  map 60% reduce 6%
+2026-11-29 15:51:43,383 INFO mapreduce.Job:  map 68% reduce 6%
+2026-11-29 15:51:44,387 INFO mapreduce.Job:  map 75% reduce 15%
+2026-11-29 15:51:45,389 INFO mapreduce.Job:  map 77% reduce 15%
+2026-11-29 15:51:46,397 INFO mapreduce.Job:  map 77% reduce 23%
+2026-11-29 15:51:48,420 INFO mapreduce.Job:  map 79% reduce 23%
+2026-11-29 15:51:49,422 INFO mapreduce.Job:  map 85% reduce 25%
+2026-11-29 15:51:50,425 INFO mapreduce.Job:  map 92% reduce 27%
+2026-11-29 15:51:51,429 INFO mapreduce.Job:  map 94% reduce 27%
+2026-11-29 15:51:52,431 INFO mapreduce.Job:  map 94% reduce 29%
+2026-11-29 15:51:53,434 INFO mapreduce.Job:  map 96% reduce 29%
+2026-11-29 15:51:54,437 INFO mapreduce.Job:  map 100% reduce 29%
+2026-11-29 15:51:55,440 INFO mapreduce.Job:  map 100% reduce 100%
+2026-11-29 15:51:55,444 INFO mapreduce.Job: Job job_1795964829781_0054 completed successfully
+2026-11-29 15:51:55,529 INFO mapreduce.Job: Counters: 62
+	File System Counters
+		FILE: Number of bytes read=662077
+		FILE: Number of bytes written=17081320
+		FILE: Number of read operations=0
+		FILE: Number of large read operations=0
+		FILE: Number of write operations=0
+		HDFS: Number of bytes read=1256666204
+		HDFS: Number of bytes written=277094
+		HDFS: Number of read operations=174
+		HDFS: Number of large read operations=0
+		HDFS: Number of write operations=6
+		HDFS: Number of bytes read erasure-coded=0
+	Job Counters 
+		Killed reduce tasks=1
+		Launched map tasks=53
+		Launched reduce tasks=3
+		Data-local map tasks=53
+		Total time spent by all maps in occupied slots (ms)=329346
+		Total time spent by all reduces in occupied slots (ms)=159608
+		Total time spent by all map tasks (ms)=164673
+		Total time spent by all reduce tasks (ms)=79804
+		Total vcore-milliseconds taken by all map tasks=164673
+		Total vcore-milliseconds taken by all reduce tasks=79804
+		Total megabyte-milliseconds taken by all map tasks=84312576
+		Total megabyte-milliseconds taken by all reduce tasks=40859648
+	Map-Reduce Framework
+		Map input records=3195940
+		Map output records=1784535
+		Map output bytes=61341804
+		Map output materialized bytes=663013
+		Input split bytes=6784
+		Combine input records=1784535
+		Combine output records=16739
+		Reduce input groups=9484
+		Reduce shuffle bytes=663013
+		Reduce input records=16739
+		Reduce output records=9484
+		Spilled Records=33478
+		Shuffled Maps =159
+		Failed Shuffles=0
+		Merged Map outputs=159
+		GC time elapsed (ms)=14158
+		CPU time spent (ms)=86740
+		Physical memory (bytes) snapshot=25469100032
+		Virtual memory (bytes) snapshot=118877143040
+		Total committed heap usage (bytes)=18549833728
+		Peak Map Physical memory (bytes)=476307456
+		Peak Map Virtual memory (bytes)=2127601664
+		Peak Reduce Physical memory (bytes)=255934464
+		Peak Reduce Virtual memory (bytes)=2128834560
+	GDELT Summary
+		InputLines=3195940
+		SkippedBadAvgTone=0
+		SkippedBadNumMentions=0
+		SkippedBadSqldate=0
+		SkippedEmptyActor1Country=1411405
+		SkippedFieldCount=0
+		ValidEvents=1784535
+	Shuffle Errors
+		BAD_ID=0
+		CONNECTION=0
+		IO_ERROR=0
+		WRONG_LENGTH=0
+		WRONG_MAP=0
+		WRONG_REDUCE=0
+	File Input Format Counters 
+		Bytes Read=1256659420
+	File Output Format Counters 
+		Bytes Written=277094
+2026-11-29 15:51:55,529 INFO streaming.StreamJob: Output directory: /gdelt/summary/mr_bench_r3

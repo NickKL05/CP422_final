@@ -33,6 +33,10 @@ services:
     volumes:
       - nn-data:/data
       - ./:/opt/cp422          # scripts in, captured output (hadoop/output) back out
+      # Read-only: the shared Python modules (gdelt_common, dyad_common, bench_common) and the CAMEO lookups, so
+      # the cluster jobs in serving/ and scaling/ run the same code as the notebooks instead of a copy.
+      - ../notebooks:/opt/repo/notebooks:ro
+      - ../lookups:/opt/repo/lookups:ro
     mem_limit: 3g
 
   worker1:

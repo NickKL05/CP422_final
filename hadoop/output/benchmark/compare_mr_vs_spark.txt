@@ -1,0 +1,6 @@
+mr    : 9,484 keys from 1 file(s); 1,784,535 events; 18,591,049 mentions; duplicate keys 0; malformed lines 0
+spark : 9,484 keys from 1 file(s); 1,784,535 events; 18,591,049 mentions; duplicate keys 0; malformed lines 0
+keys only in mr: 0; only in spark: 0; in both: 9484
+events mismatches: 0; sum_mentions mismatches: 0
+avg_tone: 9484 of 9484 printed identically; max |diff| = 0; over tolerance 1e-06: 0
+IDENTICAL

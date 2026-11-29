@@ -1,0 +1,23 @@
+== summary MR job: tag=bench_r3 reducers=3 map_limit=9
+   input=/gdelt/raw/events/year=*/month=*/*.CSV
+   output=/gdelt/summary/mr_bench_r3 (log: /opt/cp422/output/benchmark/logs/summary_mr_bench_r3.log)
+== counters
+  Launched map tasks=53
+  Launched reduce tasks=3
+  Data-local map tasks=53
+  Map input records=3195940
+  Map output records=1784535
+  Combine input records=1784535
+  Combine output records=16739
+  Reduce input records=16739
+  Reduce output records=9484
+  -- GDELT Summary group
+  InputLines=3195940
+  SkippedBadAvgTone=0
+  SkippedBadNumMentions=0
+  SkippedBadSqldate=0
+  SkippedEmptyActor1Country=1411405
+  SkippedFieldCount=0
+  ValidEvents=1784535
+wall_seconds (hadoop jar, submit to finish): 46.34
+RESULT engine=mr wall_seconds=46.34 input_rows=3195940 valid_events=1784535 output_rows=9484 reducers=3 map_limit=9

@@ -1,0 +1,9 @@
+Serving layer load (2026-11-29T15:10:47Z)
+input             : /gdelt/raw/events/year=2026/month=10 (3,195,940 rows)
+recency N         : 1 days (Member 3's rule on this data: 1)
+complete days     : 2026-10-01 .. 2026-10-30; index rows from 2026-10-07
+index             : 30,368 dyad-days, 5,774 dyads -> /gdelt/serving/dyad_daily_index
+build seconds     : 24.6 (Spark on YARN, 24 partitions)
+HBase table       : dyad_tone, family 'd', row key dyad#yyyyMMdd, 12 qualifiers
+HBase load        : 30,368 rows in 3.3s (9,139 rows/s, Thrift batch 2000)
+load check        : HBase rows 30,368; 200/200 sampled rows identical -> OK

@@ -1,0 +1,383 @@
+26/11/29 15:29:43 INFO SparkContext: Running Spark version 3.5.3
+26/11/29 15:29:43 INFO SparkContext: OS info Linux, 5.15.167.4-microsoft-standard-WSL2, amd64
+26/11/29 15:29:43 INFO SparkContext: Java version 1.8.0_512
+26/11/29 15:29:43 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/11/29 15:29:43 INFO ResourceUtils: ==============================================================
+26/11/29 15:29:43 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/11/29 15:29:43 INFO ResourceUtils: ==============================================================
+26/11/29 15:29:43 INFO SparkContext: Submitted application: cp422-scaling-strong_1x2_r2
+26/11/29 15:29:43 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(memoryOverhead -> name: memoryOverhead, amount: 384, script: , vendor: , cores -> name: cores, amount: 2, script: , vendor: , memory -> name: memory, amount: 512, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/11/29 15:29:43 INFO ResourceProfile: Limiting resource is cpus at 2 tasks per executor
+26/11/29 15:29:43 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/11/29 15:29:43 INFO SecurityManager: Changing view acls to: root
+26/11/29 15:29:43 INFO SecurityManager: Changing modify acls to: root
+26/11/29 15:29:43 INFO SecurityManager: Changing view acls groups to: 
+26/11/29 15:29:43 INFO SecurityManager: Changing modify acls groups to: 
+26/11/29 15:29:43 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: root; groups with view permissions: EMPTY; users with modify permissions: root; groups with modify permissions: EMPTY
+26/11/29 15:29:44 INFO Utils: Successfully started service 'sparkDriver' on port 43583.
+26/11/29 15:29:44 INFO SparkEnv: Registering MapOutputTracker
+26/11/29 15:29:44 INFO SparkEnv: Registering BlockManagerMaster
+26/11/29 15:29:44 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/11/29 15:29:44 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/11/29 15:29:44 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/11/29 15:29:44 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-5d665a45-24a8-49bb-97c1-4ffa3a10b452
+26/11/29 15:29:44 INFO MemoryStore: MemoryStore started with capacity 366.3 MiB
+26/11/29 15:29:44 INFO SparkEnv: Registering OutputCommitCoordinator
+26/11/29 15:29:44 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI
+26/11/29 15:29:44 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/11/29 15:29:44 INFO DefaultNoHARMFailoverProxyProvider: Connecting to ResourceManager at namenode/172.18.0.2:8032
+26/11/29 15:29:44 INFO Configuration: resource-types.xml not found
+26/11/29 15:29:44 INFO ResourceUtils: Unable to find 'resource-types.xml'.
+26/11/29 15:29:44 INFO Client: Verifying our application has not requested more than the maximum memory capability of the cluster (2048 MB per container)
+26/11/29 15:29:44 INFO Client: Will allocate AM container, with 896 MB memory including 384 MB overhead
+26/11/29 15:29:44 INFO Client: Setting up container launch context for our AM
+26/11/29 15:29:44 INFO Client: Setting up the launch environment for our AM container
+26/11/29 15:29:44 INFO Client: Preparing resources for our AM container
+26/11/29 15:29:44 INFO Client: Source and destination file systems are the same. Not copying hdfs://namenode:9000/spark/spark-libs.jar
+26/11/29 15:29:44 INFO Client: Uploading resource file:/opt/spark/python/lib/pyspark.zip -> hdfs://namenode:9000/user/root/.sparkStaging/application_1795964829781_0036/pyspark.zip
+26/11/29 15:29:44 INFO Client: Uploading resource file:/opt/spark/python/lib/py4j-0.10.9.7-src.zip -> hdfs://namenode:9000/user/root/.sparkStaging/application_1795964829781_0036/py4j-0.10.9.7-src.zip
+26/11/29 15:29:45 INFO Client: Uploading resource file:/tmp/spark-d99ab0e0-38d1-4a12-a901-89a5ff1c1e43/__spark_conf__4530762607474185579.zip -> hdfs://namenode:9000/user/root/.sparkStaging/application_1795964829781_0036/__spark_conf__.zip
+26/11/29 15:29:45 INFO SecurityManager: Changing view acls to: root
+26/11/29 15:29:45 INFO SecurityManager: Changing modify acls to: root
+26/11/29 15:29:45 INFO SecurityManager: Changing view acls groups to: 
+26/11/29 15:29:45 INFO SecurityManager: Changing modify acls groups to: 
+26/11/29 15:29:45 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: root; groups with view permissions: EMPTY; users with modify permissions: root; groups with modify permissions: EMPTY
+26/11/29 15:29:45 INFO Client: Submitting application application_1795964829781_0036 to ResourceManager
+26/11/29 15:29:45 INFO YarnClientImpl: Submitted application application_1795964829781_0036
+26/11/29 15:29:46 INFO Client: Application report for application_1795964829781_0036 (state: ACCEPTED)
+26/11/29 15:29:46 INFO Client: 
+	 client token: N/A
+	 diagnostics: AM container is launched, waiting for AM container to Register with RM
+	 ApplicationMaster host: N/A
+	 ApplicationMaster RPC port: -1
+	 queue: default
+	 start time: 1795966185078
+	 final status: UNDEFINED
+	 tracking URL: http://namenode:8088/proxy/application_1795964829781_0036/
+	 user: root
+26/11/29 15:29:47 INFO Client: Application report for application_1795964829781_0036 (state: RUNNING)
+26/11/29 15:29:47 INFO Client: 
+	 client token: N/A
+	 diagnostics: N/A
+	 ApplicationMaster host: 172.18.0.3
+	 ApplicationMaster RPC port: -1
+	 queue: default
+	 start time: 1795966185078
+	 final status: UNDEFINED
+	 tracking URL: http://namenode:8088/proxy/application_1795964829781_0036/
+	 user: root
+26/11/29 15:29:47 INFO YarnClientSchedulerBackend: Application application_1795964829781_0036 has started running.
+26/11/29 15:29:47 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 40883.
+26/11/29 15:29:47 INFO NettyBlockTransferService: Server created on namenode:40883
+26/11/29 15:29:47 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/11/29 15:29:47 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, namenode, 40883, None)
+26/11/29 15:29:47 INFO BlockManagerMasterEndpoint: Registering block manager namenode:40883 with 366.3 MiB RAM, BlockManagerId(driver, namenode, 40883, None)
+26/11/29 15:29:47 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, namenode, 40883, None)
+26/11/29 15:29:47 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, namenode, 40883, None)
+26/11/29 15:29:47 INFO YarnClientSchedulerBackend: Add WebUI Filter. org.apache.hadoop.yarn.server.webproxy.amfilter.AmIpFilter, Map(PROXY_HOSTS -> namenode, PROXY_URI_BASES -> http://namenode:8088/proxy/application_1795964829781_0036), /proxy/application_1795964829781_0036
+26/11/29 15:29:47 INFO SingleEventLogFileWriter: Logging events to hdfs://namenode:9000/spark-logs/application_1795964829781_0036.inprogress
+26/11/29 15:29:47 INFO ServerInfo: Adding filter to /jobs: org.apache.hadoop.yarn.server.webproxy.amfilter.AmIpFilter
+26/11/29 15:29:47 INFO ServerInfo: Adding filter to /jobs/json: org.apache.hadoop.yarn.server.webproxy.amfilter.AmIpFilter
+26/11/29 15:29:47 INFO ServerInfo: Adding filter to /jobs/job: org.apache.hadoop.yarn.server.webproxy.amfilter.AmIpFilter
+26/11/29 15:29:47 INFO ServerInfo: Adding filter to /jobs/job/json: org.apache.hadoop.yarn.server.webproxy.amfilter.AmIpFilter
+26/11/29 15:29:47 INFO ServerInfo: Adding filter to /stages: org.apache.hadoop.yarn.server.webproxy.amfilter.AmIpFilter
+26/11/29 15:29:47 INFO ServerInfo: Adding filter to /stages/json: org.apache.hadoop.yarn.server.webproxy.amfilter.AmIpFilter
+26/11/29 15:29:47 INFO ServerInfo: Adding filter to /stages/stage: org.apache.hadoop.yarn.server.webproxy.amfilter.AmIpFilter
+26/11/29 15:29:47 INFO ServerInfo: Adding filter to /stages/stage/json: org.apache.hadoop.yarn.server.webproxy.amfilter.AmIpFilter
+26/11/29 15:29:47 INFO ServerInfo: Adding filter to /stages/pool: org.apache.hadoop.yarn.server.webproxy.amfilter.AmIpFilter
+26/11/29 15:29:47 INFO ServerInfo: Adding filter to /stages/pool/json: org.apache.hadoop.yarn.server.webproxy.amfilter.AmIpFilter
+26/11/29 15:29:47 INFO ServerInfo: Adding filter to /storage: org.apache.hadoop.yarn.server.webproxy.amfilter.AmIpFilter
+26/11/29 15:29:47 INFO ServerInfo: Adding filter to /storage/json: org.apache.hadoop.yarn.server.webproxy.amfilter.AmIpFilter
+26/11/29 15:29:47 INFO ServerInfo: Adding filter to /storage/rdd: org.apache.hadoop.yarn.server.webproxy.amfilter.AmIpFilter
+26/11/29 15:29:47 INFO YarnSchedulerBackend$YarnSchedulerEndpoint: ApplicationMaster registered as NettyRpcEndpointRef(spark-client://YarnAM)
+26/11/29 15:29:47 INFO ServerInfo: Adding filter to /storage/rdd/json: org.apache.hadoop.yarn.server.webproxy.amfilter.AmIpFilter
+26/11/29 15:29:47 INFO ServerInfo: Adding filter to /environment: org.apache.hadoop.yarn.server.webproxy.amfilter.AmIpFilter
+26/11/29 15:29:47 INFO ServerInfo: Adding filter to /environment/json: org.apache.hadoop.yarn.server.webproxy.amfilter.AmIpFilter
+26/11/29 15:29:47 INFO ServerInfo: Adding filter to /executors: org.apache.hadoop.yarn.server.webproxy.amfilter.AmIpFilter
+26/11/29 15:29:47 INFO ServerInfo: Adding filter to /executors/json: org.apache.hadoop.yarn.server.webproxy.amfilter.AmIpFilter
+26/11/29 15:29:47 INFO ServerInfo: Adding filter to /executors/threadDump: org.apache.hadoop.yarn.server.webproxy.amfilter.AmIpFilter
+26/11/29 15:29:47 INFO ServerInfo: Adding filter to /executors/threadDump/json: org.apache.hadoop.yarn.server.webproxy.amfilter.AmIpFilter
+26/11/29 15:29:47 INFO ServerInfo: Adding filter to /static: org.apache.hadoop.yarn.server.webproxy.amfilter.AmIpFilter
+26/11/29 15:29:47 INFO ServerInfo: Adding filter to /: org.apache.hadoop.yarn.server.webproxy.amfilter.AmIpFilter
+26/11/29 15:29:47 INFO ServerInfo: Adding filter to /api: org.apache.hadoop.yarn.server.webproxy.amfilter.AmIpFilter
+26/11/29 15:29:47 INFO ServerInfo: Adding filter to /jobs/job/kill: org.apache.hadoop.yarn.server.webproxy.amfilter.AmIpFilter
+26/11/29 15:29:47 INFO ServerInfo: Adding filter to /stages/stage/kill: org.apache.hadoop.yarn.server.webproxy.amfilter.AmIpFilter
+26/11/29 15:29:47 INFO ServerInfo: Adding filter to /metrics/json: org.apache.hadoop.yarn.server.webproxy.amfilter.AmIpFilter
+26/11/29 15:29:49 INFO YarnSchedulerBackend$YarnDriverEndpoint: Registered executor NettyRpcEndpointRef(spark-client://Executor) (172.18.0.5:47040) with ID 1,  ResourceProfileId 0
+26/11/29 15:29:49 INFO YarnClientSchedulerBackend: SchedulerBackend is ready for scheduling beginning after reached minRegisteredResourcesRatio: 1.0
+26/11/29 15:29:49 INFO BlockManagerMasterEndpoint: Registering block manager worker2:46301 with 93.3 MiB RAM, BlockManagerId(1, worker2, 46301, None)
+26/11/29 15:29:49 INFO SharedState: Setting hive.metastore.warehouse.dir ('null') to the value of spark.sql.warehouse.dir.
+26/11/29 15:29:49 INFO SharedState: Warehouse path is 'file:/opt/cp422/spark-warehouse'.
+26/11/29 15:29:49 INFO ServerInfo: Adding filter to /SQL: org.apache.hadoop.yarn.server.webproxy.amfilter.AmIpFilter
+26/11/29 15:29:49 INFO ServerInfo: Adding filter to /SQL/json: org.apache.hadoop.yarn.server.webproxy.amfilter.AmIpFilter
+26/11/29 15:29:49 INFO ServerInfo: Adding filter to /SQL/execution: org.apache.hadoop.yarn.server.webproxy.amfilter.AmIpFilter
+26/11/29 15:29:49 INFO ServerInfo: Adding filter to /SQL/execution/json: org.apache.hadoop.yarn.server.webproxy.amfilter.AmIpFilter
+26/11/29 15:29:49 INFO ServerInfo: Adding filter to /static/sql: org.apache.hadoop.yarn.server.webproxy.amfilter.AmIpFilter
+26/11/29 15:29:50 INFO InMemoryFileIndex: It took 63 ms to list leaf files for 31 paths.
+26/11/29 15:29:51 INFO FileSourceStrategy: Pushed Filters: 
+26/11/29 15:29:51 INFO FileSourceStrategy: Post-Scan Filters: 
+26/11/29 15:29:52 INFO CodeGenerator: Code generated in 172.039357 ms
+26/11/29 15:29:52 INFO CodeGenerator: Code generated in 17.92646 ms
+26/11/29 15:29:52 INFO MemoryStore: Block broadcast_0 stored as values in memory (estimated size 370.2 KiB, free 365.9 MiB)
+26/11/29 15:29:52 INFO MemoryStore: Block broadcast_0_piece0 stored as bytes in memory (estimated size 36.4 KiB, free 365.9 MiB)
+26/11/29 15:29:52 INFO BlockManagerInfo: Added broadcast_0_piece0 in memory on namenode:40883 (size: 36.4 KiB, free: 366.3 MiB)
+26/11/29 15:29:52 INFO SparkContext: Created broadcast 0 from text at NativeMethodAccessorImpl.java:0
+26/11/29 15:29:52 INFO FileSourceScanExec: Planning scan with bin packing, max size: 16777216 bytes, open cost is considered as scanning 4194304 bytes.
+26/11/29 15:29:52 INFO DAGScheduler: Registering RDD 5 (text at NativeMethodAccessorImpl.java:0) as input to shuffle 0
+26/11/29 15:29:52 INFO DAGScheduler: Got map stage job 0 (text at NativeMethodAccessorImpl.java:0) with 84 output partitions
+26/11/29 15:29:52 INFO DAGScheduler: Final stage: ShuffleMapStage 0 (text at NativeMethodAccessorImpl.java:0)
+26/11/29 15:29:52 INFO DAGScheduler: Parents of final stage: List()
+26/11/29 15:29:52 INFO DAGScheduler: Missing parents: List()
+26/11/29 15:29:52 INFO DAGScheduler: Submitting ShuffleMapStage 0 (MapPartitionsRDD[5] at text at NativeMethodAccessorImpl.java:0), which has no missing parents
+26/11/29 15:29:52 INFO MemoryStore: Block broadcast_1 stored as values in memory (estimated size 75.8 KiB, free 365.8 MiB)
+26/11/29 15:29:52 INFO MemoryStore: Block broadcast_1_piece0 stored as bytes in memory (estimated size 29.4 KiB, free 365.8 MiB)
+26/11/29 15:29:52 INFO BlockManagerInfo: Added broadcast_1_piece0 in memory on namenode:40883 (size: 29.4 KiB, free: 366.2 MiB)
+26/11/29 15:29:52 INFO SparkContext: Created broadcast 1 from broadcast at DAGScheduler.scala:1585
+26/11/29 15:29:52 INFO DAGScheduler: Submitting 84 missing tasks from ShuffleMapStage 0 (MapPartitionsRDD[5] at text at NativeMethodAccessorImpl.java:0) (first 15 tasks are for partitions Vector(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14))
+26/11/29 15:29:52 INFO YarnScheduler: Adding task set 0.0 with 84 tasks resource profile 0
+26/11/29 15:29:52 INFO TaskSetManager: Starting task 4.0 in stage 0.0 (TID 0) (worker2, executor 1, partition 4, NODE_LOCAL, 9638 bytes) 
+26/11/29 15:29:52 INFO TaskSetManager: Starting task 5.0 in stage 0.0 (TID 1) (worker2, executor 1, partition 5, NODE_LOCAL, 9638 bytes) 
+26/11/29 15:29:52 INFO BlockManagerInfo: Added broadcast_1_piece0 in memory on worker2:46301 (size: 29.4 KiB, free: 93.3 MiB)
+26/11/29 15:29:54 INFO BlockManagerInfo: Added broadcast_0_piece0 in memory on worker2:46301 (size: 36.4 KiB, free: 93.2 MiB)
+26/11/29 15:29:55 INFO TaskSetManager: Starting task 6.0 in stage 0.0 (TID 2) (worker2, executor 1, partition 6, NODE_LOCAL, 9638 bytes) 
+26/11/29 15:29:55 INFO TaskSetManager: Starting task 7.0 in stage 0.0 (TID 3) (worker2, executor 1, partition 7, NODE_LOCAL, 9638 bytes) 
+26/11/29 15:29:55 INFO TaskSetManager: Finished task 4.0 in stage 0.0 (TID 0) in 3154 ms on worker2 (executor 1) (1/84)
+26/11/29 15:29:55 INFO TaskSetManager: Finished task 5.0 in stage 0.0 (TID 1) in 3151 ms on worker2 (executor 1) (2/84)
+26/11/29 15:29:55 INFO TaskSetManager: Starting task 8.0 in stage 0.0 (TID 4) (worker2, executor 1, partition 8, NODE_LOCAL, 9638 bytes) 
+26/11/29 15:29:55 INFO TaskSetManager: Starting task 9.0 in stage 0.0 (TID 5) (worker2, executor 1, partition 9, NODE_LOCAL, 9638 bytes) 
+26/11/29 15:29:55 INFO TaskSetManager: Finished task 6.0 in stage 0.0 (TID 2) in 305 ms on worker2 (executor 1) (3/84)
+26/11/29 15:29:55 INFO TaskSetManager: Finished task 7.0 in stage 0.0 (TID 3) in 305 ms on worker2 (executor 1) (4/84)
+26/11/29 15:29:56 INFO TaskSetManager: Starting task 14.0 in stage 0.0 (TID 6) (worker2, executor 1, partition 14, NODE_LOCAL, 9638 bytes) 
+26/11/29 15:29:56 INFO TaskSetManager: Starting task 15.0 in stage 0.0 (TID 7) (worker2, executor 1, partition 15, NODE_LOCAL, 9638 bytes) 
+26/11/29 15:29:56 INFO TaskSetManager: Finished task 9.0 in stage 0.0 (TID 5) in 333 ms on worker2 (executor 1) (5/84)
+26/11/29 15:29:56 INFO TaskSetManager: Finished task 8.0 in stage 0.0 (TID 4) in 336 ms on worker2 (executor 1) (6/84)
+26/11/29 15:29:56 INFO TaskSetManager: Starting task 16.0 in stage 0.0 (TID 8) (worker2, executor 1, partition 16, NODE_LOCAL, 9638 bytes) 
+26/11/29 15:29:56 INFO TaskSetManager: Finished task 14.0 in stage 0.0 (TID 6) in 291 ms on worker2 (executor 1) (7/84)
+26/11/29 15:29:56 INFO TaskSetManager: Starting task 17.0 in stage 0.0 (TID 9) (worker2, executor 1, partition 17, NODE_LOCAL, 9638 bytes) 
+26/11/29 15:29:56 INFO TaskSetManager: Finished task 15.0 in stage 0.0 (TID 7) in 296 ms on worker2 (executor 1) (8/84)
+26/11/29 15:29:56 INFO TaskSetManager: Starting task 18.0 in stage 0.0 (TID 10) (worker2, executor 1, partition 18, NODE_LOCAL, 9638 bytes) 
+26/11/29 15:29:56 INFO TaskSetManager: Starting task 19.0 in stage 0.0 (TID 11) (worker2, executor 1, partition 19, NODE_LOCAL, 9638 bytes) 
+26/11/29 15:29:56 INFO TaskSetManager: Finished task 16.0 in stage 0.0 (TID 8) in 255 ms on worker2 (executor 1) (9/84)
+26/11/29 15:29:56 INFO TaskSetManager: Finished task 17.0 in stage 0.0 (TID 9) in 249 ms on worker2 (executor 1) (10/84)
+26/11/29 15:29:56 INFO TaskSetManager: Starting task 22.0 in stage 0.0 (TID 12) (worker2, executor 1, partition 22, NODE_LOCAL, 9638 bytes) 
+26/11/29 15:29:56 INFO TaskSetManager: Finished task 19.0 in stage 0.0 (TID 11) in 251 ms on worker2 (executor 1) (11/84)
+26/11/29 15:29:56 INFO TaskSetManager: Starting task 23.0 in stage 0.0 (TID 13) (worker2, executor 1, partition 23, NODE_LOCAL, 9638 bytes) 
+26/11/29 15:29:56 INFO TaskSetManager: Finished task 18.0 in stage 0.0 (TID 10) in 256 ms on worker2 (executor 1) (12/84)
+26/11/29 15:29:57 INFO TaskSetManager: Starting task 24.0 in stage 0.0 (TID 14) (worker2, executor 1, partition 24, NODE_LOCAL, 9638 bytes) 
+26/11/29 15:29:57 INFO TaskSetManager: Starting task 25.0 in stage 0.0 (TID 15) (worker2, executor 1, partition 25, NODE_LOCAL, 9638 bytes) 
+26/11/29 15:29:57 INFO TaskSetManager: Finished task 23.0 in stage 0.0 (TID 13) in 252 ms on worker2 (executor 1) (13/84)
+26/11/29 15:29:57 INFO TaskSetManager: Finished task 22.0 in stage 0.0 (TID 12) in 255 ms on worker2 (executor 1) (14/84)
+26/11/29 15:29:57 INFO TaskSetManager: Starting task 26.0 in stage 0.0 (TID 16) (worker2, executor 1, partition 26, NODE_LOCAL, 9638 bytes) 
+26/11/29 15:29:57 INFO TaskSetManager: Starting task 27.0 in stage 0.0 (TID 17) (worker2, executor 1, partition 27, NODE_LOCAL, 9638 bytes) 
+26/11/29 15:29:57 INFO TaskSetManager: Finished task 25.0 in stage 0.0 (TID 15) in 249 ms on worker2 (executor 1) (15/84)
+26/11/29 15:29:57 INFO TaskSetManager: Finished task 24.0 in stage 0.0 (TID 14) in 252 ms on worker2 (executor 1) (16/84)
+26/11/29 15:29:57 INFO TaskSetManager: Starting task 32.0 in stage 0.0 (TID 18) (worker2, executor 1, partition 32, NODE_LOCAL, 9638 bytes) 
+26/11/29 15:29:57 INFO TaskSetManager: Finished task 27.0 in stage 0.0 (TID 17) in 242 ms on worker2 (executor 1) (17/84)
+26/11/29 15:29:57 INFO TaskSetManager: Starting task 33.0 in stage 0.0 (TID 19) (worker2, executor 1, partition 33, NODE_LOCAL, 9638 bytes) 
+26/11/29 15:29:57 INFO TaskSetManager: Finished task 26.0 in stage 0.0 (TID 16) in 248 ms on worker2 (executor 1) (18/84)
+26/11/29 15:29:57 INFO TaskSetManager: Starting task 34.0 in stage 0.0 (TID 20) (worker2, executor 1, partition 34, NODE_LOCAL, 9638 bytes) 
+26/11/29 15:29:57 INFO TaskSetManager: Finished task 32.0 in stage 0.0 (TID 18) in 248 ms on worker2 (executor 1) (19/84)
+26/11/29 15:29:57 INFO TaskSetManager: Starting task 35.0 in stage 0.0 (TID 21) (worker2, executor 1, partition 35, NODE_LOCAL, 9638 bytes) 
+26/11/29 15:29:57 INFO TaskSetManager: Finished task 33.0 in stage 0.0 (TID 19) in 251 ms on worker2 (executor 1) (20/84)
+26/11/29 15:29:58 INFO TaskSetManager: Starting task 38.0 in stage 0.0 (TID 22) (worker2, executor 1, partition 38, NODE_LOCAL, 9638 bytes) 
+26/11/29 15:29:58 INFO TaskSetManager: Finished task 34.0 in stage 0.0 (TID 20) in 252 ms on worker2 (executor 1) (21/84)
+26/11/29 15:29:58 INFO TaskSetManager: Starting task 39.0 in stage 0.0 (TID 23) (worker2, executor 1, partition 39, NODE_LOCAL, 9638 bytes) 
+26/11/29 15:29:58 INFO TaskSetManager: Finished task 35.0 in stage 0.0 (TID 21) in 252 ms on worker2 (executor 1) (22/84)
+26/11/29 15:29:58 INFO TaskSetManager: Starting task 41.0 in stage 0.0 (TID 24) (worker2, executor 1, partition 41, NODE_LOCAL, 9638 bytes) 
+26/11/29 15:29:58 INFO TaskSetManager: Starting task 42.0 in stage 0.0 (TID 25) (worker2, executor 1, partition 42, NODE_LOCAL, 9638 bytes) 
+26/11/29 15:29:58 INFO TaskSetManager: Finished task 39.0 in stage 0.0 (TID 23) in 248 ms on worker2 (executor 1) (23/84)
+26/11/29 15:29:58 INFO TaskSetManager: Finished task 38.0 in stage 0.0 (TID 22) in 254 ms on worker2 (executor 1) (24/84)
+26/11/29 15:29:58 INFO TaskSetManager: Starting task 43.0 in stage 0.0 (TID 26) (worker2, executor 1, partition 43, NODE_LOCAL, 9638 bytes) 
+26/11/29 15:29:58 INFO TaskSetManager: Finished task 41.0 in stage 0.0 (TID 24) in 252 ms on worker2 (executor 1) (25/84)
+26/11/29 15:29:58 INFO TaskSetManager: Starting task 44.0 in stage 0.0 (TID 27) (worker2, executor 1, partition 44, NODE_LOCAL, 9638 bytes) 
+26/11/29 15:29:58 INFO TaskSetManager: Finished task 42.0 in stage 0.0 (TID 25) in 255 ms on worker2 (executor 1) (26/84)
+26/11/29 15:29:58 INFO TaskSetManager: Starting task 45.0 in stage 0.0 (TID 28) (worker2, executor 1, partition 45, NODE_LOCAL, 9638 bytes) 
+26/11/29 15:29:58 INFO TaskSetManager: Finished task 43.0 in stage 0.0 (TID 26) in 278 ms on worker2 (executor 1) (27/84)
+26/11/29 15:29:58 INFO TaskSetManager: Starting task 46.0 in stage 0.0 (TID 29) (worker2, executor 1, partition 46, NODE_LOCAL, 9638 bytes) 
+26/11/29 15:29:58 INFO TaskSetManager: Finished task 44.0 in stage 0.0 (TID 27) in 282 ms on worker2 (executor 1) (28/84)
+26/11/29 15:29:59 INFO TaskSetManager: Starting task 47.0 in stage 0.0 (TID 30) (worker2, executor 1, partition 47, NODE_LOCAL, 9638 bytes) 
+26/11/29 15:29:59 INFO TaskSetManager: Finished task 45.0 in stage 0.0 (TID 28) in 240 ms on worker2 (executor 1) (29/84)
+26/11/29 15:29:59 INFO TaskSetManager: Starting task 48.0 in stage 0.0 (TID 31) (worker2, executor 1, partition 48, NODE_LOCAL, 9638 bytes) 
+26/11/29 15:29:59 INFO TaskSetManager: Finished task 46.0 in stage 0.0 (TID 29) in 238 ms on worker2 (executor 1) (30/84)
+26/11/29 15:29:59 INFO TaskSetManager: Starting task 49.0 in stage 0.0 (TID 32) (worker2, executor 1, partition 49, NODE_LOCAL, 9638 bytes) 
+26/11/29 15:29:59 INFO TaskSetManager: Finished task 47.0 in stage 0.0 (TID 30) in 244 ms on worker2 (executor 1) (31/84)
+26/11/29 15:29:59 INFO TaskSetManager: Starting task 53.0 in stage 0.0 (TID 33) (worker2, executor 1, partition 53, NODE_LOCAL, 9638 bytes) 
+26/11/29 15:29:59 INFO TaskSetManager: Finished task 48.0 in stage 0.0 (TID 31) in 244 ms on worker2 (executor 1) (32/84)
+26/11/29 15:29:59 INFO TaskSetManager: Starting task 54.0 in stage 0.0 (TID 34) (worker2, executor 1, partition 54, NODE_LOCAL, 9638 bytes) 
+26/11/29 15:29:59 INFO TaskSetManager: Starting task 55.0 in stage 0.0 (TID 35) (worker2, executor 1, partition 55, NODE_LOCAL, 9638 bytes) 
+26/11/29 15:29:59 INFO TaskSetManager: Finished task 53.0 in stage 0.0 (TID 33) in 249 ms on worker2 (executor 1) (33/84)
+26/11/29 15:29:59 INFO TaskSetManager: Finished task 49.0 in stage 0.0 (TID 32) in 254 ms on worker2 (executor 1) (34/84)
+26/11/29 15:29:59 INFO TaskSetManager: Starting task 56.0 in stage 0.0 (TID 36) (worker2, executor 1, partition 56, NODE_LOCAL, 9638 bytes) 
+26/11/29 15:29:59 INFO TaskSetManager: Finished task 54.0 in stage 0.0 (TID 34) in 218 ms on worker2 (executor 1) (35/84)
+26/11/29 15:29:59 INFO TaskSetManager: Starting task 57.0 in stage 0.0 (TID 37) (worker2, executor 1, partition 57, NODE_LOCAL, 9638 bytes) 
+26/11/29 15:29:59 INFO TaskSetManager: Finished task 55.0 in stage 0.0 (TID 35) in 218 ms on worker2 (executor 1) (36/84)
+26/11/29 15:30:00 INFO TaskSetManager: Starting task 58.0 in stage 0.0 (TID 38) (worker2, executor 1, partition 58, NODE_LOCAL, 9638 bytes) 
+26/11/29 15:30:00 INFO TaskSetManager: Finished task 57.0 in stage 0.0 (TID 37) in 234 ms on worker2 (executor 1) (37/84)
+26/11/29 15:30:00 INFO TaskSetManager: Starting task 60.0 in stage 0.0 (TID 39) (worker2, executor 1, partition 60, NODE_LOCAL, 9638 bytes) 
+26/11/29 15:30:00 INFO TaskSetManager: Finished task 56.0 in stage 0.0 (TID 36) in 243 ms on worker2 (executor 1) (38/84)
+26/11/29 15:30:00 INFO TaskSetManager: Starting task 62.0 in stage 0.0 (TID 40) (worker2, executor 1, partition 62, NODE_LOCAL, 9638 bytes) 
+26/11/29 15:30:00 INFO TaskSetManager: Finished task 60.0 in stage 0.0 (TID 39) in 213 ms on worker2 (executor 1) (39/84)
+26/11/29 15:30:00 INFO TaskSetManager: Starting task 64.0 in stage 0.0 (TID 41) (worker2, executor 1, partition 64, NODE_LOCAL, 9638 bytes) 
+26/11/29 15:30:00 INFO TaskSetManager: Finished task 58.0 in stage 0.0 (TID 38) in 236 ms on worker2 (executor 1) (40/84)
+26/11/29 15:30:00 INFO TaskSetManager: Starting task 65.0 in stage 0.0 (TID 42) (worker2, executor 1, partition 65, NODE_LOCAL, 9638 bytes) 
+26/11/29 15:30:00 INFO TaskSetManager: Finished task 62.0 in stage 0.0 (TID 40) in 212 ms on worker2 (executor 1) (41/84)
+26/11/29 15:30:00 INFO TaskSetManager: Starting task 66.0 in stage 0.0 (TID 43) (worker2, executor 1, partition 66, NODE_LOCAL, 9638 bytes) 
+26/11/29 15:30:00 INFO TaskSetManager: Finished task 64.0 in stage 0.0 (TID 41) in 204 ms on worker2 (executor 1) (42/84)
+26/11/29 15:30:00 INFO TaskSetManager: Starting task 67.0 in stage 0.0 (TID 44) (worker2, executor 1, partition 67, NODE_LOCAL, 9638 bytes) 
+26/11/29 15:30:00 INFO TaskSetManager: Finished task 65.0 in stage 0.0 (TID 42) in 210 ms on worker2 (executor 1) (43/84)
+26/11/29 15:30:00 INFO TaskSetManager: Starting task 69.0 in stage 0.0 (TID 45) (worker2, executor 1, partition 69, NODE_LOCAL, 9638 bytes) 
+26/11/29 15:30:00 INFO TaskSetManager: Finished task 66.0 in stage 0.0 (TID 43) in 208 ms on worker2 (executor 1) (44/84)
+26/11/29 15:30:00 INFO TaskSetManager: Starting task 70.0 in stage 0.0 (TID 46) (worker2, executor 1, partition 70, NODE_LOCAL, 9638 bytes) 
+26/11/29 15:30:00 INFO TaskSetManager: Finished task 69.0 in stage 0.0 (TID 45) in 194 ms on worker2 (executor 1) (45/84)
+26/11/29 15:30:00 INFO TaskSetManager: Starting task 75.0 in stage 0.0 (TID 47) (worker2, executor 1, partition 75, NODE_LOCAL, 9638 bytes) 
+26/11/29 15:30:00 INFO TaskSetManager: Finished task 67.0 in stage 0.0 (TID 44) in 200 ms on worker2 (executor 1) (46/84)
+26/11/29 15:30:01 INFO TaskSetManager: Starting task 76.0 in stage 0.0 (TID 48) (worker2, executor 1, partition 76, NODE_LOCAL, 9638 bytes) 
+26/11/29 15:30:01 INFO TaskSetManager: Finished task 75.0 in stage 0.0 (TID 47) in 169 ms on worker2 (executor 1) (47/84)
+26/11/29 15:30:01 INFO TaskSetManager: Starting task 78.0 in stage 0.0 (TID 49) (worker2, executor 1, partition 78, NODE_LOCAL, 9638 bytes) 
+26/11/29 15:30:01 INFO TaskSetManager: Finished task 70.0 in stage 0.0 (TID 46) in 188 ms on worker2 (executor 1) (48/84)
+26/11/29 15:30:01 INFO TaskSetManager: Starting task 80.0 in stage 0.0 (TID 50) (worker2, executor 1, partition 80, NODE_LOCAL, 9638 bytes) 
+26/11/29 15:30:01 INFO TaskSetManager: Finished task 76.0 in stage 0.0 (TID 48) in 181 ms on worker2 (executor 1) (49/84)
+26/11/29 15:30:01 INFO TaskSetManager: Starting task 81.0 in stage 0.0 (TID 51) (worker2, executor 1, partition 81, NODE_LOCAL, 9638 bytes) 
+26/11/29 15:30:01 INFO TaskSetManager: Finished task 78.0 in stage 0.0 (TID 49) in 165 ms on worker2 (executor 1) (50/84)
+26/11/29 15:30:01 INFO TaskSetManager: Starting task 82.0 in stage 0.0 (TID 52) (worker2, executor 1, partition 82, NODE_LOCAL, 9638 bytes) 
+26/11/29 15:30:01 INFO TaskSetManager: Finished task 81.0 in stage 0.0 (TID 51) in 126 ms on worker2 (executor 1) (51/84)
+26/11/29 15:30:01 INFO TaskSetManager: Starting task 83.0 in stage 0.0 (TID 53) (worker2, executor 1, partition 83, NODE_LOCAL, 9638 bytes) 
+26/11/29 15:30:01 INFO TaskSetManager: Finished task 80.0 in stage 0.0 (TID 50) in 134 ms on worker2 (executor 1) (52/84)
+26/11/29 15:30:01 INFO TaskSetManager: Finished task 83.0 in stage 0.0 (TID 53) in 118 ms on worker2 (executor 1) (53/84)
+26/11/29 15:30:01 INFO TaskSetManager: Finished task 82.0 in stage 0.0 (TID 52) in 124 ms on worker2 (executor 1) (54/84)
+26/11/29 15:30:04 INFO TaskSetManager: Starting task 0.0 in stage 0.0 (TID 54) (worker2, executor 1, partition 0, RACK_LOCAL, 9638 bytes) 
+26/11/29 15:30:04 INFO TaskSetManager: Starting task 1.0 in stage 0.0 (TID 55) (worker2, executor 1, partition 1, RACK_LOCAL, 9638 bytes) 
+26/11/29 15:30:04 INFO TaskSetManager: Starting task 2.0 in stage 0.0 (TID 56) (worker2, executor 1, partition 2, RACK_LOCAL, 9638 bytes) 
+26/11/29 15:30:04 INFO TaskSetManager: Finished task 1.0 in stage 0.0 (TID 55) in 269 ms on worker2 (executor 1) (55/84)
+26/11/29 15:30:04 INFO TaskSetManager: Starting task 3.0 in stage 0.0 (TID 57) (worker2, executor 1, partition 3, RACK_LOCAL, 9638 bytes) 
+26/11/29 15:30:04 INFO TaskSetManager: Finished task 0.0 in stage 0.0 (TID 54) in 271 ms on worker2 (executor 1) (56/84)
+26/11/29 15:30:04 INFO TaskSetManager: Starting task 10.0 in stage 0.0 (TID 58) (worker2, executor 1, partition 10, RACK_LOCAL, 9638 bytes) 
+26/11/29 15:30:04 INFO TaskSetManager: Finished task 2.0 in stage 0.0 (TID 56) in 274 ms on worker2 (executor 1) (57/84)
+26/11/29 15:30:04 INFO TaskSetManager: Starting task 11.0 in stage 0.0 (TID 59) (worker2, executor 1, partition 11, RACK_LOCAL, 9638 bytes) 
+26/11/29 15:30:04 INFO TaskSetManager: Finished task 3.0 in stage 0.0 (TID 57) in 274 ms on worker2 (executor 1) (58/84)
+26/11/29 15:30:05 INFO TaskSetManager: Starting task 12.0 in stage 0.0 (TID 60) (worker2, executor 1, partition 12, RACK_LOCAL, 9638 bytes) 
+26/11/29 15:30:05 INFO TaskSetManager: Finished task 11.0 in stage 0.0 (TID 59) in 263 ms on worker2 (executor 1) (59/84)
+26/11/29 15:30:05 INFO TaskSetManager: Starting task 13.0 in stage 0.0 (TID 61) (worker2, executor 1, partition 13, RACK_LOCAL, 9638 bytes) 
+26/11/29 15:30:05 INFO TaskSetManager: Finished task 10.0 in stage 0.0 (TID 58) in 266 ms on worker2 (executor 1) (60/84)
+26/11/29 15:30:05 INFO TaskSetManager: Starting task 20.0 in stage 0.0 (TID 62) (worker2, executor 1, partition 20, RACK_LOCAL, 9638 bytes) 
+26/11/29 15:30:05 INFO TaskSetManager: Finished task 12.0 in stage 0.0 (TID 60) in 268 ms on worker2 (executor 1) (61/84)
+26/11/29 15:30:05 INFO TaskSetManager: Starting task 21.0 in stage 0.0 (TID 63) (worker2, executor 1, partition 21, RACK_LOCAL, 9638 bytes) 
+26/11/29 15:30:05 INFO TaskSetManager: Finished task 13.0 in stage 0.0 (TID 61) in 270 ms on worker2 (executor 1) (62/84)
+26/11/29 15:30:05 INFO TaskSetManager: Starting task 28.0 in stage 0.0 (TID 64) (worker2, executor 1, partition 28, RACK_LOCAL, 9638 bytes) 
+26/11/29 15:30:05 INFO TaskSetManager: Finished task 21.0 in stage 0.0 (TID 63) in 287 ms on worker2 (executor 1) (63/84)
+26/11/29 15:30:05 INFO TaskSetManager: Starting task 29.0 in stage 0.0 (TID 65) (worker2, executor 1, partition 29, RACK_LOCAL, 9638 bytes) 
+26/11/29 15:30:05 INFO TaskSetManager: Finished task 20.0 in stage 0.0 (TID 62) in 292 ms on worker2 (executor 1) (64/84)
+26/11/29 15:30:06 INFO TaskSetManager: Starting task 30.0 in stage 0.0 (TID 66) (worker2, executor 1, partition 30, RACK_LOCAL, 9638 bytes) 
+26/11/29 15:30:06 INFO TaskSetManager: Finished task 28.0 in stage 0.0 (TID 64) in 285 ms on worker2 (executor 1) (65/84)
+26/11/29 15:30:06 INFO TaskSetManager: Starting task 31.0 in stage 0.0 (TID 67) (worker2, executor 1, partition 31, RACK_LOCAL, 9638 bytes) 
+26/11/29 15:30:06 INFO TaskSetManager: Finished task 29.0 in stage 0.0 (TID 65) in 288 ms on worker2 (executor 1) (66/84)
+26/11/29 15:30:06 INFO TaskSetManager: Starting task 36.0 in stage 0.0 (TID 68) (worker2, executor 1, partition 36, RACK_LOCAL, 9638 bytes) 
+26/11/29 15:30:06 INFO TaskSetManager: Finished task 30.0 in stage 0.0 (TID 66) in 271 ms on worker2 (executor 1) (67/84)
+26/11/29 15:30:06 INFO TaskSetManager: Starting task 37.0 in stage 0.0 (TID 69) (worker2, executor 1, partition 37, RACK_LOCAL, 9638 bytes) 
+26/11/29 15:30:06 INFO TaskSetManager: Finished task 31.0 in stage 0.0 (TID 67) in 268 ms on worker2 (executor 1) (68/84)
+26/11/29 15:30:06 INFO TaskSetManager: Starting task 40.0 in stage 0.0 (TID 70) (worker2, executor 1, partition 40, RACK_LOCAL, 9638 bytes) 
+26/11/29 15:30:06 INFO TaskSetManager: Finished task 37.0 in stage 0.0 (TID 69) in 274 ms on worker2 (executor 1) (69/84)
+26/11/29 15:30:06 INFO TaskSetManager: Starting task 50.0 in stage 0.0 (TID 71) (worker2, executor 1, partition 50, RACK_LOCAL, 9638 bytes) 
+26/11/29 15:30:06 INFO TaskSetManager: Finished task 36.0 in stage 0.0 (TID 68) in 277 ms on worker2 (executor 1) (70/84)
+26/11/29 15:30:06 INFO TaskSetManager: Starting task 51.0 in stage 0.0 (TID 72) (worker2, executor 1, partition 51, RACK_LOCAL, 9638 bytes) 
+26/11/29 15:30:06 INFO TaskSetManager: Finished task 40.0 in stage 0.0 (TID 70) in 270 ms on worker2 (executor 1) (71/84)
+26/11/29 15:30:06 INFO TaskSetManager: Starting task 52.0 in stage 0.0 (TID 73) (worker2, executor 1, partition 52, RACK_LOCAL, 9638 bytes) 
+26/11/29 15:30:06 INFO TaskSetManager: Finished task 50.0 in stage 0.0 (TID 71) in 273 ms on worker2 (executor 1) (72/84)
+26/11/29 15:30:07 INFO TaskSetManager: Starting task 59.0 in stage 0.0 (TID 74) (worker2, executor 1, partition 59, RACK_LOCAL, 9638 bytes) 
+26/11/29 15:30:07 INFO TaskSetManager: Finished task 51.0 in stage 0.0 (TID 72) in 289 ms on worker2 (executor 1) (73/84)
+26/11/29 15:30:07 INFO TaskSetManager: Starting task 61.0 in stage 0.0 (TID 75) (worker2, executor 1, partition 61, RACK_LOCAL, 9638 bytes) 
+26/11/29 15:30:07 INFO TaskSetManager: Finished task 52.0 in stage 0.0 (TID 73) in 288 ms on worker2 (executor 1) (74/84)
+26/11/29 15:30:07 INFO TaskSetManager: Starting task 63.0 in stage 0.0 (TID 76) (worker2, executor 1, partition 63, RACK_LOCAL, 9638 bytes) 
+26/11/29 15:30:07 INFO TaskSetManager: Finished task 61.0 in stage 0.0 (TID 75) in 203 ms on worker2 (executor 1) (75/84)
+26/11/29 15:30:07 INFO TaskSetManager: Starting task 68.0 in stage 0.0 (TID 77) (worker2, executor 1, partition 68, RACK_LOCAL, 9638 bytes) 
+26/11/29 15:30:07 INFO TaskSetManager: Finished task 59.0 in stage 0.0 (TID 74) in 217 ms on worker2 (executor 1) (76/84)
+26/11/29 15:30:07 INFO TaskSetManager: Starting task 71.0 in stage 0.0 (TID 78) (worker2, executor 1, partition 71, RACK_LOCAL, 9638 bytes) 
+26/11/29 15:30:07 INFO TaskSetManager: Finished task 63.0 in stage 0.0 (TID 76) in 206 ms on worker2 (executor 1) (77/84)
+26/11/29 15:30:07 INFO TaskSetManager: Starting task 72.0 in stage 0.0 (TID 79) (worker2, executor 1, partition 72, RACK_LOCAL, 9638 bytes) 
+26/11/29 15:30:07 INFO TaskSetManager: Finished task 68.0 in stage 0.0 (TID 77) in 199 ms on worker2 (executor 1) (78/84)
+26/11/29 15:30:07 INFO TaskSetManager: Starting task 73.0 in stage 0.0 (TID 80) (worker2, executor 1, partition 73, RACK_LOCAL, 9638 bytes) 
+26/11/29 15:30:07 INFO TaskSetManager: Finished task 72.0 in stage 0.0 (TID 79) in 179 ms on worker2 (executor 1) (79/84)
+26/11/29 15:30:07 INFO TaskSetManager: Starting task 74.0 in stage 0.0 (TID 81) (worker2, executor 1, partition 74, RACK_LOCAL, 9638 bytes) 
+26/11/29 15:30:07 INFO TaskSetManager: Finished task 71.0 in stage 0.0 (TID 78) in 186 ms on worker2 (executor 1) (80/84)
+26/11/29 15:30:07 INFO TaskSetManager: Starting task 77.0 in stage 0.0 (TID 82) (worker2, executor 1, partition 77, RACK_LOCAL, 9638 bytes) 
+26/11/29 15:30:07 INFO TaskSetManager: Finished task 74.0 in stage 0.0 (TID 81) in 167 ms on worker2 (executor 1) (81/84)
+26/11/29 15:30:07 INFO TaskSetManager: Starting task 79.0 in stage 0.0 (TID 83) (worker2, executor 1, partition 79, RACK_LOCAL, 9638 bytes) 
+26/11/29 15:30:07 INFO TaskSetManager: Finished task 73.0 in stage 0.0 (TID 80) in 182 ms on worker2 (executor 1) (82/84)
+26/11/29 15:30:08 INFO TaskSetManager: Finished task 77.0 in stage 0.0 (TID 82) in 156 ms on worker2 (executor 1) (83/84)
+26/11/29 15:30:08 INFO TaskSetManager: Finished task 79.0 in stage 0.0 (TID 83) in 143 ms on worker2 (executor 1) (84/84)
+26/11/29 15:30:08 INFO YarnScheduler: Removed TaskSet 0.0, whose tasks have all completed, from pool 
+26/11/29 15:30:08 INFO DAGScheduler: ShuffleMapStage 0 (text at NativeMethodAccessorImpl.java:0) finished in 15.799 s
+26/11/29 15:30:08 INFO DAGScheduler: looking for newly runnable stages
+26/11/29 15:30:08 INFO DAGScheduler: running: Set()
+26/11/29 15:30:08 INFO DAGScheduler: waiting: Set()
+26/11/29 15:30:08 INFO DAGScheduler: failed: Set()
+26/11/29 15:30:08 INFO FileOutputCommitter: File Output Committer Algorithm version is 1
+26/11/29 15:30:08 INFO FileOutputCommitter: FileOutputCommitter skip cleanup _temporary folders under output directory:false, ignore cleanup failures: false
+26/11/29 15:30:08 INFO SQLHadoopMapReduceCommitProtocol: Using output committer class org.apache.hadoop.mapreduce.lib.output.FileOutputCommitter
+26/11/29 15:30:08 INFO HashAggregateExec: spark.sql.codegen.aggregate.map.twolevel.enabled is set to true, but current version of codegened fast hashmap does not support this aggregate.
+26/11/29 15:30:08 INFO CodeGenerator: Code generated in 19.594574 ms
+26/11/29 15:30:08 INFO SparkContext: Starting job: text at NativeMethodAccessorImpl.java:0
+26/11/29 15:30:08 INFO DAGScheduler: Got job 1 (text at NativeMethodAccessorImpl.java:0) with 8 output partitions
+26/11/29 15:30:08 INFO DAGScheduler: Final stage: ResultStage 2 (text at NativeMethodAccessorImpl.java:0)
+26/11/29 15:30:08 INFO DAGScheduler: Parents of final stage: List(ShuffleMapStage 1)
+26/11/29 15:30:08 INFO DAGScheduler: Missing parents: List()
+26/11/29 15:30:08 INFO DAGScheduler: Submitting ResultStage 2 (MapPartitionsRDD[9] at text at NativeMethodAccessorImpl.java:0), which has no missing parents
+26/11/29 15:30:08 INFO MemoryStore: Block broadcast_2 stored as values in memory (estimated size 280.6 KiB, free 365.5 MiB)
+26/11/29 15:30:08 INFO MemoryStore: Block broadcast_2_piece0 stored as bytes in memory (estimated size 102.9 KiB, free 365.4 MiB)
+26/11/29 15:30:08 INFO BlockManagerInfo: Added broadcast_2_piece0 in memory on namenode:40883 (size: 102.9 KiB, free: 366.1 MiB)
+26/11/29 15:30:08 INFO SparkContext: Created broadcast 2 from broadcast at DAGScheduler.scala:1585
+26/11/29 15:30:08 INFO DAGScheduler: Submitting 8 missing tasks from ResultStage 2 (MapPartitionsRDD[9] at text at NativeMethodAccessorImpl.java:0) (first 15 tasks are for partitions Vector(0, 1, 2, 3, 4, 5, 6, 7))
+26/11/29 15:30:08 INFO YarnScheduler: Adding task set 2.0 with 8 tasks resource profile 0
+26/11/29 15:30:08 INFO TaskSetManager: Starting task 0.0 in stage 2.0 (TID 84) (worker2, executor 1, partition 0, NODE_LOCAL, 9010 bytes) 
+26/11/29 15:30:08 INFO TaskSetManager: Starting task 1.0 in stage 2.0 (TID 85) (worker2, executor 1, partition 1, NODE_LOCAL, 9010 bytes) 
+26/11/29 15:30:08 INFO BlockManagerInfo: Added broadcast_2_piece0 in memory on worker2:46301 (size: 102.9 KiB, free: 93.1 MiB)
+26/11/29 15:30:08 INFO MapOutputTrackerMasterEndpoint: Asked to send map output locations for shuffle 0 to 172.18.0.5:47040
+26/11/29 15:30:08 INFO TaskSetManager: Starting task 2.0 in stage 2.0 (TID 86) (worker2, executor 1, partition 2, NODE_LOCAL, 9010 bytes) 
+26/11/29 15:30:08 INFO TaskSetManager: Starting task 3.0 in stage 2.0 (TID 87) (worker2, executor 1, partition 3, NODE_LOCAL, 9010 bytes) 
+26/11/29 15:30:08 INFO TaskSetManager: Finished task 1.0 in stage 2.0 (TID 85) in 224 ms on worker2 (executor 1) (1/8)
+26/11/29 15:30:08 INFO TaskSetManager: Finished task 0.0 in stage 2.0 (TID 84) in 224 ms on worker2 (executor 1) (2/8)
+26/11/29 15:30:08 INFO TaskSetManager: Starting task 4.0 in stage 2.0 (TID 88) (worker2, executor 1, partition 4, NODE_LOCAL, 9010 bytes) 
+26/11/29 15:30:08 INFO TaskSetManager: Finished task 3.0 in stage 2.0 (TID 87) in 43 ms on worker2 (executor 1) (3/8)
+26/11/29 15:30:08 INFO TaskSetManager: Starting task 5.0 in stage 2.0 (TID 89) (worker2, executor 1, partition 5, NODE_LOCAL, 9010 bytes) 
+26/11/29 15:30:08 INFO TaskSetManager: Finished task 2.0 in stage 2.0 (TID 86) in 46 ms on worker2 (executor 1) (4/8)
+26/11/29 15:30:08 INFO TaskSetManager: Starting task 6.0 in stage 2.0 (TID 90) (worker2, executor 1, partition 6, NODE_LOCAL, 9010 bytes) 
+26/11/29 15:30:08 INFO TaskSetManager: Finished task 4.0 in stage 2.0 (TID 88) in 41 ms on worker2 (executor 1) (5/8)
+26/11/29 15:30:08 INFO TaskSetManager: Starting task 7.0 in stage 2.0 (TID 91) (worker2, executor 1, partition 7, NODE_LOCAL, 9010 bytes) 
+26/11/29 15:30:08 INFO TaskSetManager: Finished task 5.0 in stage 2.0 (TID 89) in 40 ms on worker2 (executor 1) (6/8)
+26/11/29 15:30:08 INFO TaskSetManager: Finished task 6.0 in stage 2.0 (TID 90) in 41 ms on worker2 (executor 1) (7/8)
+26/11/29 15:30:08 INFO TaskSetManager: Finished task 7.0 in stage 2.0 (TID 91) in 43 ms on worker2 (executor 1) (8/8)
+26/11/29 15:30:08 INFO YarnScheduler: Removed TaskSet 2.0, whose tasks have all completed, from pool 
+26/11/29 15:30:08 INFO DAGScheduler: ResultStage 2 (text at NativeMethodAccessorImpl.java:0) finished in 0.368 s
+26/11/29 15:30:08 INFO DAGScheduler: Job 1 is finished. Cancelling potential speculative or zombie tasks for this job
+26/11/29 15:30:08 INFO YarnScheduler: Killing all running tasks in stage 2: Stage finished
+26/11/29 15:30:08 INFO DAGScheduler: Job 1 finished: text at NativeMethodAccessorImpl.java:0, took 0.381332 s
+26/11/29 15:30:08 INFO FileFormatWriter: Start to commit write Job 12c72286-0882-45af-a0fa-dbd00f1ce431.
+26/11/29 15:30:08 INFO FileFormatWriter: Write Job 12c72286-0882-45af-a0fa-dbd00f1ce431 committed. Elapsed time: 29 ms.
+26/11/29 15:30:08 INFO FileFormatWriter: Finished processing stats for write job 12c72286-0882-45af-a0fa-dbd00f1ce431.
+== GDELT Summary counters (Spark)
+  InputLines=3195940
+  SkippedFieldCount=0
+  SkippedEmptyActor1Country=1411405
+  SkippedBadSqldate=0
+  SkippedBadNumMentions=0
+  SkippedBadAvgTone=0
+  ValidEvents=1784535
+  OutputRows=9484
+job_seconds (read + aggregate + write, session already up): 18.40
+RESULT engine=spark job_seconds=18.40 input_rows=3195940 valid_events=1784535 output_rows=9484 shuffle_partitions=8 ansi=true
+26/11/29 15:30:08 INFO SparkContext: SparkContext is stopping with exitCode 0.
+26/11/29 15:30:08 INFO SparkUI: Stopped Spark web UI at http://namenode:4040
+26/11/29 15:30:08 INFO YarnClientSchedulerBackend: Interrupting monitor thread
+26/11/29 15:30:08 INFO YarnClientSchedulerBackend: Shutting down all executors
+26/11/29 15:30:08 INFO YarnSchedulerBackend$YarnDriverEndpoint: Asking each executor to shut down
+26/11/29 15:30:08 INFO YarnClientSchedulerBackend: YARN client scheduler backend Stopped
+26/11/29 15:30:08 INFO MapOutputTrackerMasterEndpoint: MapOutputTrackerMasterEndpoint stopped!
+26/11/29 15:30:08 INFO MemoryStore: MemoryStore cleared
+26/11/29 15:30:08 INFO BlockManager: BlockManager stopped
+26/11/29 15:30:08 INFO BlockManagerMaster: BlockManagerMaster stopped
+26/11/29 15:30:08 INFO OutputCommitCoordinator$OutputCommitCoordinatorEndpoint: OutputCommitCoordinator stopped!
+26/11/29 15:30:08 INFO SparkContext: Successfully stopped SparkContext
+26/11/29 15:30:09 INFO ShutdownHookManager: Shutdown hook called
+26/11/29 15:30:09 INFO ShutdownHookManager: Deleting directory /tmp/spark-e00d4465-d1a0-4985-963b-1b74cd55cb9e
+26/11/29 15:30:09 INFO ShutdownHookManager: Deleting directory /tmp/spark-d99ab0e0-38d1-4a12-a901-89a5ff1c1e43/pyspark-a9b713ca-645b-41b1-823d-5c44160d31ae
+26/11/29 15:30:09 INFO ShutdownHookManager: Deleting directory /tmp/spark-d99ab0e0-38d1-4a12-a901-89a5ff1c1e43

@@ -7,3 +7,5 @@ __pycache__/
 *.CSV.zip
 # core.ignorecase is on, so *.CSV also matches .csv: keep the benchmark timings for Member 5
 !hadoop/output/benchmark/*.csv
+# Local test-only Python packages for tests/test_member5_notebooks_local.py
+.pylibs/

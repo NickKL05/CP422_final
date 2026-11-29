@@ -1,0 +1,16 @@
+Scaling study: 24 runs from /opt/cp422/output/benchmark/scaling_runs.csv
+
+strong scaling (fixed input, 8 shuffle partitions); Amdahl serial fraction f = 0.298
+  cores config  files MB  median s     min-max s  speedup   eff.  Karp-F.     Amdahl S
+      1 1x1         1257      28.6   28.4-28.6       1.00   1.00                  1.00
+      2 1x2         1257      19.3   18.4-19.7       1.48   0.74    0.349         1.54
+      4 1x4         1257      14.9   13.7-15.3       1.92   0.48    0.361         2.11
+      8 2x4         1257       9.5    8.9-9.6        3.02   0.38    0.236         2.59
+  Amdahl limit with this f: speedup <= 1/f = 3.4x however many cores are added
+
+weak scaling (3 files and 1 shuffle partition per core); Gustafson serial fraction f = 0.000
+  cores config  files MB  median s     min-max s  speedup   eff.  Karp-F.  Gustafson S
+      1 1x1          117       9.6    9.5-9.8        1.00   1.00                  1.00
+      2 1x2          228      11.1   11.1-11.2       1.73   0.86                  2.00
+      4 1x4          463      10.9   10.1-10.9       3.54   0.88                  4.00
+      8 2x4          974       8.3    8.3-8.6        9.21   1.15                  8.00

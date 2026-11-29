@@ -1,0 +1,12 @@
+MR vs Spark benchmark: events per country per day (2026-11-29T15:52:20Z)
+input           : /gdelt/raw/events/year=*/month=*/*.CSV
+runs per engine : 3 (after one untimed warm-up read; MR first on odd runs, Spark first on even runs)
+mapreduce       : reducers=3;map_limit=9;container_mb=512
+spark           : executors=3;executor_cores=3;executor_memory=512m;overhead=384m;shuffle_partitions=3;aqe_coalesce=false
+
+mapreduce  wall seconds: median 46.34, min 45.31, max 48.52 over 3 runs
+spark      wall seconds: median 20.86, min 20.70, max 20.88 over 3 runs
+input_rows seen : 3195940 (should be one value)
+output_rows seen: 9484 (should be one value)
+
+output comparison (last run): IDENTICAL

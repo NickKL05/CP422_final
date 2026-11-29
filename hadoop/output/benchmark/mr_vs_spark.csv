@@ -1,0 +1,7 @@
+timestamp_utc,engine,run,wall_seconds,input_rows,valid_events,output_rows,settings,input
+2026-11-29T15:49:35Z,mapreduce,1,48.52,3195940,1784535,9484,reducers=3;map_limit=9;container_mb=512,/gdelt/raw/events/year=*/month=*/*.CSV
+2026-11-29T15:49:57Z,spark,1,20.70,3195940,1784535,9484,executors=3;executor_cores=3;executor_memory=512m;overhead=384m;shuffle_partitions=3;aqe_coalesce=false;executors_registered=3,/gdelt/raw/events/year=*/month=*/*.CSV
+2026-11-29T15:50:19Z,spark,2,20.86,3195940,1784535,9484,executors=3;executor_cores=3;executor_memory=512m;overhead=384m;shuffle_partitions=3;aqe_coalesce=false;executors_registered=3,/gdelt/raw/events/year=*/month=*/*.CSV
+2026-11-29T15:51:07Z,mapreduce,2,45.31,3195940,1784535,9484,reducers=3;map_limit=9;container_mb=512,/gdelt/raw/events/year=*/month=*/*.CSV
+2026-11-29T15:51:55Z,mapreduce,3,46.34,3195940,1784535,9484,reducers=3;map_limit=9;container_mb=512,/gdelt/raw/events/year=*/month=*/*.CSV
+2026-11-29T15:52:17Z,spark,3,20.88,3195940,1784535,9484,executors=3;executor_cores=3;executor_memory=512m;overhead=384m;shuffle_partitions=3;aqe_coalesce=false;executors_registered=3,/gdelt/raw/events/year=*/month=*/*.CSV

@@ -57,6 +57,14 @@ RUN echo "export JAVA_HOME=${JAVA_HOME}" >> ${HADOOP_CONF_DIR}/hadoop-env.sh \
       "${JAVA_HOME}" "${HADOOP_CONF_DIR}" >> ${HBASE_HOME}/conf/hbase-env.sh \
  && sed -i 's/\r$//' /entrypoint.sh
 
+# Python client for the HBase Thrift server (happybase), used by the serving-layer scripts in hadoop/serving/.
+# It is a late layer, so adding it doesn't rebuild the Hadoop, Pig, HBase and Spark layers above.
+# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this layer. Reviewed and tested by Nick Kunde-Lenny.
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends python3-pip \
+ && pip3 install --no-cache-dir happybase==1.2.0 \
+ && rm -rf /var/lib/apt/lists/*
+
 WORKDIR /opt/cp422
 ENTRYPOINT ["/bin/bash", "/entrypoint.sh"]
 CMD ["client"]
