@@ -123,16 +123,27 @@ def download_and_extract(file_info, dest_dir, tmp_dir="/tmp/gdelt_dl", attempts=
                 raise
             time.sleep(5 * attempt)
 
-    # Extract to a temp name and rename, so a half-written CSV never looks complete to a re-run.
-    part_path = csv_path + ".part"
-    with zipfile.ZipFile(zip_path) as zf, zf.open(zf.namelist()[0]) as src, open(part_path, "wb") as dst:
-        while True:
-            chunk = src.read(1 << 20)
-            if not chunk:
-                break
-            dst.write(chunk)
-    os.replace(part_path, csv_path)
+    # Extract on local disk, then copy the finished CSV into dest_dir in one go. Renaming a file inside a Unity
+    # Catalog volume fails on serverless ("OSError: [Errno 126] Required key not available"), so nothing is renamed
+    # there. If the copy fails, the partial file is removed, so a re-run never mistakes it for a complete CSV.
+    # AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this change. Reviewed and tested by Nick Kunde-Lenny.
+    import shutil
+    local_csv = os.path.join(tmp_dir, csv_name)
+    with zipfile.ZipFile(zip_path) as zf, zf.open(zf.namelist()[0]) as src, open(local_csv, "wb") as dst:
+        shutil.copyfileobj(src, dst, 1 << 20)
     os.remove(zip_path)
+    try:
+        shutil.copyfile(local_csv, csv_path)
+        if os.path.getsize(csv_path) != os.path.getsize(local_csv):
+            raise IOError(f"incomplete copy of {csv_name}")
+    except Exception:
+        try:
+            os.remove(csv_path)
+        except OSError:
+            pass
+        raise
+    finally:
+        os.remove(local_csv)
     return {"name": csv_name, "csv_path": csv_path, "zip_bytes": zip_bytes,
             "csv_bytes": os.path.getsize(csv_path), "seconds": round(time.time() - t0, 1), "skipped": False}
 
