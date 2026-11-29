@@ -182,7 +182,7 @@ print(f"wrote {EVENTS_CLEAN} in {clean_s:.0f}s and {CLEAN_AUDIT} in {audit_s:.0f
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC ## 4. Data-quality audit (A&B): rows affected by each rule
+# MAGIC ## 4. Data-quality audit: rows affected by each rule
 
 # COMMAND ----------
 

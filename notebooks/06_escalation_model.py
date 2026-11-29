@@ -18,9 +18,9 @@
 # MAGIC | 4 | Tune logistic regression, random forest and GBT with `CrossValidator` + `ParamGridBuilder` | |
 # MAGIC | 5 | Evaluate every model and the baseline on the test weeks | `m4_model_results_*`, `m4_test_predictions_*` |
 # MAGIC | 6 | Save the best `PipelineModel` for Andrew Lin; feature weights | model folder in the volume, `m4_feature_weights_*` |
-# MAGIC | 7 | (A&B) Lead-lag: tone change vs conflict change at different week offsets | `m4_lead_lag_*` |
-# MAGIC | 8 | (A&B) Backtest around the largest rises in the test weeks (plus any events listed by hand) | `m4_backtest_*` |
-# MAGIC | 9 | (A&B) Learning curve: score vs training-set size | `m4_learning_curve_*` |
+# MAGIC | 7 | Lead-lag: tone change vs conflict change at different week offsets | `m4_lead_lag_*` |
+# MAGIC | 8 | Backtest around the largest rises in the test weeks (plus any events listed by hand) | `m4_backtest_*` |
+# MAGIC | 9 | Learning curve: score vs training-set size | `m4_learning_curve_*` |
 # MAGIC | 10 | Run parameters | `m4_run_params_*` |
 # MAGIC
 # MAGIC **Sample and full runs write to different tables** (suffix `_sample` or `_full`), like notebook 03, so a sample-mode
@@ -326,7 +326,7 @@ display(weights_pd.assign(abs_weight=weights_pd["weight"].abs())
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC ## 7 · (A&B) Lead-lag: does a tone change come before a conflict change?
+# MAGIC ## 7 · Lead-lag: does a tone change come before a conflict change?
 # MAGIC
 # MAGIC For every offset *k* from −4 to +4 weeks: the correlation between a dyad's **change** in tone in week *t*
 # MAGIC (`tone_change_1w`) and its change in log material conflict in week *t + k*, pooled over all dyads and weeks.
@@ -349,7 +349,7 @@ display(lead_lag_pd)
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC ## 8 · (A&B) Backtest: the model around the biggest rises it had to predict
+# MAGIC ## 8 · Backtest: the model around the biggest rises it had to predict
 # MAGIC
 # MAGIC The best model scores every week of every dyad. The table then shows the weeks around:
 # MAGIC - the `BACKTEST_TOP_N` largest rises in the **test** weeks (by how far next week's count cleared the threshold), and
@@ -389,7 +389,7 @@ else:
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC ## 9 · (A&B) Learning curve: score vs training-set size
+# MAGIC ## 9 · Learning curve: score vs training-set size
 # MAGIC
 # MAGIC The chosen model, with its chosen hyper-parameters (no new tuning), is refitted on 10 %, 25 %, 50 %, 75 % and 100 %
 # MAGIC of the training rows (a seeded random sample), and each fit is scored on the same training subset and on the full test

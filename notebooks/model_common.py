@@ -227,7 +227,7 @@ def feature_weights(pipeline_model, features):
     return list(zip(features, [float(v) for v in vals]))
 
 
-# --- (A&B) lead-lag -------------------------------------------------------------------------------------------
+# --- lead-lag -------------------------------------------------------------------------------------------
 def lead_lag(weekly, max_lag=4):
     """Correlation between this week's CHANGE in tone and the change in material conflict k weeks later, pooled over
     all dyads, for k = -max_lag .. max_lag.
@@ -261,7 +261,7 @@ def lead_lag(weekly, max_lag=4):
     return rows
 
 
-# --- (A&B) learning curve -------------------------------------------------------------------------------------
+# --- learning curve -------------------------------------------------------------------------------------
 def learning_curve(pipeline, param_map, train, test, fractions=(0.1, 0.25, 0.5, 0.75, 1.0), seed=42):
     """Refit the chosen model (fixed hyper-parameters, no CV) on growing random shares of the training rows and score
     each fit on the same training subset and on the full test set. A gap that closes as rows grow means more data
