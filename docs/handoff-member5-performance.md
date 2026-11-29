@@ -1,11 +1,11 @@
-# Handoff: streaming, serving, benchmarks and maps (Member 5's tasks, completed by Nick Kunde-Lenny)
+# Handoff: streaming, serving, benchmarks and maps (Andrew Lin's tasks as Member 5, completed by Nick Kunde-Lenny)
 
 Last updated: 2026-11-29. Branch `member5`.
 
 <!-- AI citation: drafted with Claude Code (Claude Opus 5.5, Anthropic) as an internal team note.
      This is not report text and must not be copied into the report. -->
 
-Nick completed the code tasks from Member 5's role card. The **written**
+Nick completed the code tasks from Andrew Lin's role card. The **written**
 parts (Performance Analysis, References) are still open: see the end of this note. This note says what exists,
 where the results are and how to re-run everything. `docs/verification-checklist-member5.md` has the step-by-step
 checks.
@@ -89,7 +89,7 @@ one that could not be held fixed (heap per core).
 ## Not done / open
 
 - Notebooks 07, 08 and 09 have not run on Databricks yet (only locally, cell by cell). Run them in sample mode once.
-- The **Performance Analysis** and **References** sections (Member 5's written parts) are not written. The results
+- The **Performance Analysis** and **References** sections (Andrew Lin's written parts) are not written. The results
   above are the inputs.
 - Member 4's model (`m4_escalation_model_*`) is not wired into the stream. Member 4's handoff says it suits a weekly
   batch job better than the 15-minute stream.

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Strong and weak scaling of Spark on the local YARN cluster, over executor cores 1, 2, 4 and 8 (Member 5's task,
+# Strong and weak scaling of Spark on the local YARN cluster, over executor cores 1, 2, 4 and 8 (Andrew Lin's task,
 # completed by Nick Kunde-Lenny). Run INSIDE the namenode container, with nothing else running on the cluster:
 #   docker exec namenode bash /opt/cp422/scaling/run_scaling.sh [runs=3]
 #

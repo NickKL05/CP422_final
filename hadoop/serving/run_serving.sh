@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Serving layer end to end (Member 5's task, completed by Nick Kunde-Lenny). Run INSIDE the namenode container, with the
+# Serving layer end to end (Andrew Lin's task, completed by Nick Kunde-Lenny). Run INSIDE the namenode container, with the
 # cluster and HBase up and nothing else running:
 #   docker exec namenode bash /opt/cp422/serving/run_serving.sh
 #

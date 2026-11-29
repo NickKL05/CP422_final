@@ -1,4 +1,4 @@
-"""Timing and scaling helpers for Member 5's performance work, completed by Nick Kunde-Lenny.
+"""Timing and scaling helpers for Andrew Lin's performance work, completed by Nick Kunde-Lenny.
 
 Used by notebook 08 (benchmarks and charts) and by the cluster jobs in hadoop/serving/ and hadoop/scaling/. The
 namenode container mounts notebooks/ read-only at /opt/repo/notebooks. This is plain Python, with no Spark, NumPy or

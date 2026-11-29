@@ -1,5 +1,5 @@
-"""Local smoke test of Member 5's notebooks, 07, 08 and 09, run cell by cell like Run All (Spark local mode + Delta,
-ANSI on). Member 5's tasks, completed by Nick Kunde-Lenny.
+"""Local smoke test of Andrew Lin's notebooks, 07, 08 and 09, run cell by cell like Run All (Spark local mode + Delta,
+ANSI on). Andrew Lin's tasks, completed by Nick Kunde-Lenny.
 
 tests/test_stream_local.py checks the streaming logic itself. This test runs the NOTEBOOK FILES, so it also covers
 what only the notebooks do: the widgets, the settings cells, table writes, the chart calls, the exports and every

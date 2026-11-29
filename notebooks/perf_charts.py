@@ -1,4 +1,4 @@
-"""Charts for Member 5's tasks (streaming, serving, benchmarks, scaling, maps), completed by Nick Kunde-Lenny.
+"""Charts for Andrew Lin's tasks (streaming, serving, benchmarks, scaling, maps), completed by Nick Kunde-Lenny.
 
 Every chart is a function that takes plain rows (a pandas DataFrame or a list of dicts) and returns a matplotlib
 Figure. Notebooks 07, 08 and 09 call them, and tools/make_perf_charts.py renders the cluster results (CSVs in

@@ -1,6 +1,6 @@
 # Databricks notebook source
 # MAGIC %md
-# MAGIC # 08 · Benchmarks and performance charts (Member 5's task, completed by Nick Kunde-Lenny)
+# MAGIC # 08 · Benchmarks and performance charts (Andrew Lin's task, completed by Nick Kunde-Lenny)
 # MAGIC
 # MAGIC AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this notebook (benchmark design, timing harness, charts). Reviewed and tested by Nick Kunde-Lenny.
 # MAGIC

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Serving layer: Member 3's daily dyad tone index, built on the cluster and loaded into HBase (Member 5's task,
+"""Serving layer: Member 3's daily dyad tone index, built on the cluster and loaded into HBase (Andrew Lin's task,
 completed by Nick Kunde-Lenny).
 
 Run inside the namenode container. run_serving.sh passes the executor sizes:

@@ -1,4 +1,4 @@
-# Verification checklist: Member 5's code (completed by Nick Kunde-Lenny)
+# Verification checklist: Andrew Lin's code as Member 5 (completed by Nick Kunde-Lenny)
 
 Last updated: 2026-11-29.
 
@@ -50,7 +50,7 @@ Commands are for PowerShell, from `C:\school_projects\CP422_final`, with Docker 
   Expect `wrote hadoop\output\benchmark\charts\scaling.png`, `lookup_latency.png` and `mr_vs_spark.png`. Open them and
   check that labels don't overlap, that every axis has a title, and that both panels of `scaling.png` have data.
 
-- [ ] **AI citations.** Every block an AI tool helped with needs one (team rule). Member 5's files:
+- [ ] **AI citations.** Every block an AI tool helped with needs one (team rule). Andrew Lin's files:
   ```powershell
   python tools/check_ai_citations.py notebooks/07_streaming_alerts.py notebooks/08_benchmarks.py notebooks/09_world_maps.py notebooks/stream_common.py notebooks/bench_common.py notebooks/perf_charts.py hadoop/serving hadoop/scaling tools tests/test_stream_local.py tests/test_member5_notebooks_local.py
   ```
@@ -174,12 +174,12 @@ matplotlib figures. If one fails, the table below gives the likely fix.
 
 - [ ] Every notebook's widgets are back at their defaults (`sample_mode = true`, `reset_stream = true`,
   `bench_runs = 3`, `keep_bench_files = false`) before exporting.
-- [ ] File headers say "Member 5's task, completed by Nick Kunde-Lenny". Nothing claims Member 5 wrote the code.
+- [ ] File headers say "Andrew Lin's task, completed by Nick Kunde-Lenny". Nothing claims Andrew Lin wrote the code.
 - [ ] Submit at least 3 hours before the 11:59 PM deadline.
 
 ## 6 · Still yours to write (no AI)
 
-- [ ] **Performance Analysis** and **References** (Member 5's report sections). The numbers are in
+- [ ] **Performance Analysis** and **References** (Andrew Lin's report sections). The numbers are in
   `hadoop/output/benchmark/`, `hadoop/output/serving/` and the Databricks exports.
 - [ ] Team Collaboration Log (due today) and the Architecture draft (was due Nov 26).
 - [ ] Video: slide content by Dec 3, recording Dec 5 (everyone appears).

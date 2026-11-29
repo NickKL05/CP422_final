@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render the local cluster's performance results to PNG (Member 5's task, completed by Nick Kunde-Lenny).
+"""Render the local cluster's performance results to PNG (Andrew Lin's task, completed by Nick Kunde-Lenny).
 
     python tools/make_perf_charts.py [--bench-dir hadoop/output/benchmark] [--out hadoop/output/benchmark/charts]
                                      [--databricks-dir <folder with notebook 08's CSV exports>]

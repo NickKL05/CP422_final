@@ -1,6 +1,6 @@
 # Databricks notebook source
 # MAGIC %md
-# MAGIC # 07 · Streaming tone alerts (Member 5's task, completed by Nick Kunde-Lenny)
+# MAGIC # 07 · Streaming tone alerts (Andrew Lin's task, completed by Nick Kunde-Lenny)
 # MAGIC
 # MAGIC AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this notebook (replay design, tick loop, checks, charts). Reviewed and tested by Nick Kunde-Lenny.
 # MAGIC

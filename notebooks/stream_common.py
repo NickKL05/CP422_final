@@ -1,6 +1,6 @@
 """Helpers for the streaming alerts job (notebooks/07_streaming_alerts).
 
-Member 5's task, completed by Nick Kunde-Lenny. The job replays GDELT 2.0 15-minute files through a landing folder with
+Andrew Lin's task, completed by Nick Kunde-Lenny. The job replays GDELT 2.0 15-minute files through a landing folder with
 Structured Streaming, keeps the dyad tone index up to date, and raises an alert when a dyad's tone drops sharply.
 
 This module has no Databricks-only APIs (dbutils, display), like gdelt_common.py and dyad_common.py, so
