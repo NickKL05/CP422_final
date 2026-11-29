@@ -1,5 +1,5 @@
 /*
- * Conflict filter for GDELT 1.0 daily events (Member 2).
+ * Conflict filter for GDELT 1.0 daily events (Dhairya Patel).
  *
  * Keeps the "material/verbal conflict" events between two different countries and attaches a
  * latitude/longitude to each actor country, so later steps can work with dyads (Actor1 -> Actor2).

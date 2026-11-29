@@ -111,9 +111,9 @@ up with the job logs. The whole demo takes about 6 minutes. Output goes to `outp
 
 ## For other members
 
-- **Pig (Member 2):** `docker exec -it namenode pig -x mapreduce script.pig`. Raw data is under `/gdelt/raw/events`.
-- **HBase (Member 5):** `docker exec -it hbase hbase shell`, or Thrift from the host on `localhost:9090`.
-- **Spark on YARN (Members 2 and 5):** `docker exec -it namenode spark-submit --num-executors N --executor-cores C job.py`.
+- **Pig (Dhairya Patel):** `docker exec -it namenode pig -x mapreduce script.pig`. Raw data is under `/gdelt/raw/events`.
+- **HBase (Andrew Lin):** `docker exec -it hbase hbase shell`, or Thrift from the host on `localhost:9090`.
+- **Spark on YARN (Dhairya Patel and Andrew Lin):** `docker exec -it namenode spark-submit --num-executors N --executor-cores C job.py`.
   The jars archive is pre-uploaded to `hdfs:///spark/spark-libs.jar`, so timings don't include the jar upload.
 - Put scripts anywhere under `hadoop/`. That folder is mounted at `/opt/cp422` in `namenode` and `hbase`,
   and anything written to `/opt/cp422/output` appears in `hadoop/output/` for the notebook to display.

@@ -1,6 +1,6 @@
 # Databricks notebook source
 # MAGIC %md
-# MAGIC # 04 · Actor network: which states are most central (Member 3)
+# MAGIC # 04 · Actor network: which states are most central (Neel Patel)
 # MAGIC
 # MAGIC AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this notebook (edge list, degree, strength, normalised strength, PageRank, rankings). Reviewed and tested by Neel Patel.
 # MAGIC
@@ -42,7 +42,7 @@ dbutils.widgets.dropdown("sample_mode", "true", ["true", "false"], "SAMPLE_MODE"
 # MAGIC ## Setup and consistency check with notebook 03
 # MAGIC
 # MAGIC The events source is resolved with the same helper and the same widget as in 03. If it differs from the source
-# MAGIC 03 recorded, the notebook stops. That happens, for example, when Member 2's table appeared after 03 ran. Mixing
+# MAGIC 03 recorded, the notebook stops. That happens, for example, when Dhairya Patel's table appeared after 03 ran. Mixing
 # MAGIC sources between notebooks would make the report's numbers inconsistent, so re-run 03 first.
 # MAGIC
 # MAGIC Fixed settings:

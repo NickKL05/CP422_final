@@ -1,14 +1,14 @@
 """Helpers for the streaming alerts job (notebooks/07_streaming_alerts).
 
-Andrew Lin's task. The job replays GDELT 2.0 15-minute files through a landing folder with
+Owner: Andrew Lin. The job replays GDELT 2.0 15-minute files through a landing folder with
 Structured Streaming, keeps the dyad tone index up to date, and raises an alert when a dyad's tone drops sharply.
 
 This module has no Databricks-only APIs (dbutils, display), like gdelt_common.py and dyad_common.py, so
 tests/test_stream_local.py can run the same functions on a local Spark with Delta.
 
 One micro-batch (process_micro_batch). Every write is an idempotent MERGE:
-  1. Member 2's cleaning: gdelt_common.to_typed -> tag_drop_rule -> clean_rows, keeping the per-rule drop counts.
-  2. Member 3's dyad rules: dyad_common.typed_events -> flag_events -> eligible_events. These give the sorted dyad
+  1. Dhairya Patel's cleaning: gdelt_common.to_typed -> tag_drop_rule -> clean_rows, keeping the per-rule drop counts.
+  2. Neel Patel's dyad rules: dyad_common.typed_events -> flag_events -> eligible_events. These give the sorted dyad
      key, the sub-state remap and the recency filter 0 <= DATEADDED - SQLDATE <= N.
   3. The batch's events are MERGEd into the events table on event_id, insert only. A GLOBALEVENTID that an earlier
      file already reported is never counted twice, and a retried batch inserts nothing.
@@ -38,7 +38,7 @@ V2_BASE = "https://data.gdeltproject.org/gdeltv2/"
 SLOT = dt.timedelta(minutes=15)
 FILES_PER_DAY = 96
 
-# Used only when Member 3's m3_run_params table is missing in this workspace (notebook 07 says so in its output).
+# Used only when Neel Patel's m3_run_params table is missing in this workspace (notebook 07 says so in its output).
 DEFAULT_RECENCY_DAYS = 2
 
 # Alert rule (ALERT_SQL). A dyad's tone on the stream's current day is compared with its own baseline, the
@@ -318,7 +318,7 @@ def process_micro_batch(batch_df, batch_id, cfg):
     spark = batch_df.sparkSession            # never the notebook's session: see stream_config()
     T, v, a = cfg["tables"], cfg["view_prefix"], cfg["alert"]
 
-    # 1. Member 2's cleaning. One aggregation gives the batch size, the per-rule drops, its files and its clock.
+    # 1. Dhairya Patel's cleaning. One aggregation gives the batch size, the per-rule drops, its files and its clock.
     tagged = gc.tag_drop_rule(gc.to_typed(batch_df), cfg["lookups_m2"])
     groups = (tagged.groupBy(F.col(gc.DROP_RULE_COL).alias("rule"))
                     .agg(F.count(F.lit(1)).alias("rows"), F.max("dateadded_ts").alias("max_ts"),
@@ -333,7 +333,7 @@ def process_micro_batch(batch_df, batch_id, cfg):
 
     new_events = touched_n = index_rows = alerts_n = 0
     if clean_n and stream_ts is not None:
-        # 2. Member 3's dyad rules on the clean rows, then 3. insert-only MERGE on event_id.
+        # 2. Neel Patel's dyad rules on the clean rows, then 3. insert-only MERGE on event_id.
         lk3 = cfg["lookups_m3"]
         eventcodes = spark.createDataFrame(sorted(lk3["eventcodes"].items()), "code STRING, description STRING")
         flagged = dc.flag_events(dc.typed_events(gc.clean_rows(tagged)), lk3, spark)

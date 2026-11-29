@@ -1,5 +1,5 @@
 """Local smoke test of Andrew Lin's notebooks, 07, 08 and 09, run cell by cell like Run All (Spark local mode + Delta,
-ANSI on). Andrew Lin's tasks.
+ANSI on). Owner: Andrew Lin.
 
 tests/test_stream_local.py checks the streaming logic itself. This test runs the NOTEBOOK FILES, so it also covers
 what only the notebooks do: the widgets, the settings cells, table writes, the chart calls, the exports and every
@@ -11,7 +11,7 @@ To keep the run short, a few settings are overridden right after each notebook's
 unchanged:
   08_benchmarks       sizes 1 and 2 days, partitions 8 and 32, 1 timed run per point; the benchmark files are kept
   09_world_maps       nothing (it needs notebook 03's m3_dyad_events and m3_run_params tables, which this test builds
-                      from 08's two October days with Member 3's own functions, N = 1)
+                      from 08's two October days with Neel Patel's own functions, N = 1)
   07_streaming_alerts replay 2026-11-01 00:00 to 2026-11-02 03:45: a 1-day backlog (one micro-batch), then 2 live
                       ticks of 8 files
 It downloads 2 GDELT 1.0 daily files and 112 GDELT 2.0 15-minute files (about 60 MB zipped).
@@ -27,7 +27,7 @@ Docker running; no cluster needed):
     --conf spark.sql.catalog.spark_catalog=org.apache.spark.sql.delta.catalog.DeltaCatalog \
     --conf spark.hadoop.fs.defaultFS=file:/// --conf spark.eventLog.enabled=false \
     tests/test_member5_notebooks_local.py
-(.pylibs/ is in .gitignore.) It ends with "MEMBER 5 NOTEBOOK TEST PASSED" and takes about 5 minutes.
+(.pylibs/ is in .gitignore.) It ends with "NOTEBOOKS 07-09 TEST PASSED" and takes about 5 minutes.
 
 AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this test (runner reuse, overrides, test tables, checks).
 Reviewed and tested by Andrew Lin.
@@ -169,7 +169,7 @@ for n in ("m5_bench_runs", "m5_bench_summary", "m5_bench_storage"):
     assert os.path.isfile(f"{g8['EXPORT_DIR']}/{n}_sample.csv"), n
 print(f"08 OK: {runs.count()} timed runs, charts {charts8}")
 
-# ===== notebook 03's outputs, for 09 (and for 07's N): built from 08's two days with Member 3's functions =====
+# ===== notebook 03's outputs, for 09 (and for 07's N): built from 08's two days with Neel Patel's functions =====
 print("===== m3_dyad_events / m3_run_params from 08's CSVs")
 lk = dc.load_lookups()
 eventcodes_df = spark.createDataFrame(sorted(lk["eventcodes"].items()), "code STRING, description STRING")
@@ -226,4 +226,4 @@ print(f"07 OK: {len(g7['staged'])} files in {len(batches)} micro-batches, checks
 
 spark.stop()
 shutil.rmtree(WORK, ignore_errors=True)
-print(f"MEMBER 5 NOTEBOOK TEST PASSED (07, 08, 09 Run All; {len(FIGURES)} figures displayed)")
+print(f"NOTEBOOKS 07-09 TEST PASSED (07, 08, 09 Run All; {len(FIGURES)} figures displayed)")

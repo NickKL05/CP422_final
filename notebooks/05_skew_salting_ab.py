@@ -1,6 +1,6 @@
 # Databricks notebook source
 # MAGIC %md
-# MAGIC # 05 · Data skew and salting, before and after (Member 3, above and beyond)
+# MAGIC # 05 · Data skew and salting, before and after (Neel Patel, above and beyond)
 # MAGIC
 # MAGIC AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this notebook (skew measurement, salting experiments, timings, conclusion). Reviewed and tested by Neel Patel.
 # MAGIC

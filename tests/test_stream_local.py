@@ -22,7 +22,7 @@ HDFS, so the standalone container overrides the master, the file system and the 
     --conf spark.sql.ansi.enabled=true --conf spark.sql.session.timeZone=UTC \
     tests/test_stream_local.py
 
-AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this test. Reviewed and run by Andrew Lin.
+AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this test. Reviewed and tested by Andrew Lin.
 """
 import datetime as dt
 import shutil
@@ -125,7 +125,7 @@ for _ in range(6):
 for _ in range(2):
     rows4.append(ev("DEU", "RUS", D[3], added4, -8.0, 20))
     keep("DEU_RUS", D[3], 20, -8.0)
-# within-batch duplicate: Member 2's rule keeps the copy with more mentions
+# within-batch duplicate: Dhairya Patel's rule keeps the copy with more mentions
 rows4.append(ev("DEU", "RUS", D[3], added4, -8.0, 30, eid=9001))
 rows4.append(ev("DEU", "RUS", D[3], added4, -8.0, 5, eid=9001))
 keep("DEU_RUS", D[3], 30, -8.0)
@@ -245,7 +245,7 @@ check(sum(r["files"] for r in log_b) == len(names), "every staged file was proce
 checks_b = sc.stream_checks(spark, TB)
 check(all(v == 0 for v in checks_b.values()), f"stream_checks: {checks_b}")
 
-# The same files in one batch job: Member 2's cleaning, Member 3's rules, build_dyad_day.
+# The same files in one batch job: Dhairya Patel's cleaning, Neel Patel's rules, build_dyad_day.
 whole = gc.tag_drop_rule(gc.to_typed(gc.read_15min_csvs(spark, LANDING)), LK2)
 eventcodes = spark.createDataFrame(sorted(LK3["eventcodes"].items()), "code STRING, description STRING")
 batch_events = dc.eligible_events(dc.flag_events(dc.typed_events(gc.clean_rows(whole)), LK3, spark), eventcodes,

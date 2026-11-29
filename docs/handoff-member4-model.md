@@ -1,6 +1,6 @@
-# Handoff: escalation model (Member 4)
+# Handoff: escalation model (Romin Gandhi)
 
-<!-- AI citation: drafted with Claude Code (Claude Opus 5.5, Anthropic) as an internal team note. Reviewed by Romin Gandhi.
+<!-- AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this internal team note. Reviewed by Romin Gandhi.
      This is not report text and must not be copied into the report. -->
 
 What `notebooks/06_escalation_model` reads and writes, and what other members need from it. Values marked
@@ -8,15 +8,15 @@ What `notebooks/06_escalation_model` reads and writes, and what other members ne
 
 ## TL;DR
 
-- **Input:** Member 3's `workspace.gdelt.dyad_weekly_features_{sample,full}`. If that table isn't in the workspace, the
-  notebook reads Member 3's CSV export from `/Volumes/workspace/gdelt/raw/exports/member3/` instead.
+- **Input:** Neel Patel's `workspace.gdelt.dyad_weekly_features_{sample,full}`. If that table isn't in the workspace, the
+  notebook reads Neel Patel's CSV export from `/Volumes/workspace/gdelt/raw/exports/member3/` instead.
 - **Run order:** `01_load_gdelt` → `02_clean_events` → `03_dyad_tone_index` → `06_escalation_model`. It starts with
   the usual `sample_mode` widget cell and `%run ./00_config`, and writes `_sample` or `_full` tables like notebook 03.
-- **Model for Member 5:** `/Volumes/workspace/gdelt/raw/models/m4_escalation_model_{sample,full}`, a Spark ML
+- **Model for Andrew Lin:** `/Volumes/workspace/gdelt/raw/models/m4_escalation_model_{sample,full}`, a Spark ML
   `PipelineModel`. The full-data model is `[TBD: best model]`.
 - **Local test:** `PYSPARK_PYTHON=$(which python) python tests/test_model_local.py` (PySpark only, about 3 minutes).
 
-## Answers to Member 3's open questions
+## Answers to Neel Patel's open questions
 
 | Question | Answer |
 | --- | --- |
@@ -37,7 +37,7 @@ What `notebooks/06_escalation_model` reads and writes, and what other members ne
 | `m4_learning_curve_*` | training share | train and test PR area vs training rows |
 | `m4_run_params_*` | one row | every setting, split, count, feature list and the model path |
 
-## Using the model (Member 5)
+## Using the model (Andrew Lin)
 
 ```python
 from pyspark.ml import PipelineModel
@@ -50,7 +50,7 @@ scored = mc.with_p_rise(model.transform(rows)) # p_rise = probability of a sharp
 The imputer and scaler are inside the model. The input needs the feature columns listed in
 `m4_run_params_full.features`, built by `model_frame` (it applies `log1p` to the count columns). The model predicts
 from a **complete week**, so it fits a weekly batch job better than the 15-minute stream. A week's features are final
-N days after the week ends (Member 3's handoff, rule 6).
+N days after the week ends (Neel Patel's handoff, rule 6).
 
 ## Not done / open
 

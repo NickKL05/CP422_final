@@ -1,6 +1,6 @@
 # Databricks notebook source
 # MAGIC %md
-# MAGIC # 09 · World maps of tone and conflict by country (Andrew Lin's task)
+# MAGIC # 09 · World maps of tone and conflict by country (Andrew Lin)
 # MAGIC
 # MAGIC AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this notebook (per-country measures, maps, exports). Reviewed and tested by Andrew Lin.
 # MAGIC

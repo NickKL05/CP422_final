@@ -1,8 +1,8 @@
-# MapReduce summary job and the MR-vs-Spark benchmark (Member 2)
+# MapReduce summary job and the MR-vs-Spark benchmark (Dhairya Patel)
 
 Events per country per day, computed twice over the same raw GDELT files: once as a Hadoop
 Streaming MapReduce job (Python mapper, combiner and reducer) and once in PySpark. Both run on the
-local cluster, and `bench_mr_vs_spark.sh` times them against each other for Member 5.
+local cluster, and `bench_mr_vs_spark.sh` times them against each other for Andrew Lin.
 
 ## Definition (identical in both engines)
 
@@ -56,7 +56,7 @@ cleaned Databricks tables, not to this benchmark job.
 | `run_summary_mr.sh` | Runs the Streaming job and prints the counters, the wall seconds and a `RESULT` line |
 | `summary_spark.py` | The same computation in PySpark (DataFrame API, explicit schema, ANSI mode on) |
 | `compare_outputs.py` | Checks two outputs are identical: same keys, exact counts and sums, `avg_tone` within 1e-6 |
-| `bench_mr_vs_spark.sh` | Benchmark: N runs of each engine on the cluster, writes the CSV for Member 5 |
+| `bench_mr_vs_spark.sh` | Benchmark: N runs of each engine on the cluster, writes the CSV for Andrew Lin |
 | `test_summary_local.sh` | Local checks inside the Docker image, with no cluster |
 
 ### Why a combiner
@@ -138,7 +138,7 @@ session already running) in its log, for reference.
 
 ### Output files (`hadoop/output/benchmark/`, which is `/opt/cp422/output/benchmark` in the container)
 
-`mr_vs_spark.csv` has one row per engine per run. This is the file Member 5 uses.
+`mr_vs_spark.csv` has one row per engine per run. This is the file Andrew Lin uses.
 
 | Column | Meaning |
 | --- | --- |

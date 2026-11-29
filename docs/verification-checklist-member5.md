@@ -1,8 +1,8 @@
-# Verification checklist: Andrew Lin's code (Member 5)
+# Verification checklist: Andrew Lin's code (Andrew Lin)
 
 Last updated: 2026-11-29.
 
-<!-- AI citation: drafted with Claude Code (Claude Opus 5.5, Anthropic) as a personal checklist.
+<!-- AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this personal checklist.
      This is not report text and must not be copied into the report. -->
 
 Work top to bottom. Each step says what to run and what you should see. Steps 1 and 2 were already run once on
@@ -41,7 +41,7 @@ Commands are for PowerShell, from `C:\school_projects\CP422_final`, with Docker 
   ```powershell
   docker run --rm -v C:/school_projects/CP422_final:/repo -v C:/school_projects/CP422_final/.pylibs:/pylibs:ro -e PYTHONPATH=/pylibs -e MPLBACKEND=Agg -w /repo cp422/hadoop-stack:1.0 spark-submit --master "local[4]" --driver-memory 3g --packages io.delta:delta-spark_2.12:3.2.1 --conf spark.sql.extensions=io.delta.sql.DeltaSparkSessionExtension --conf spark.sql.catalog.spark_catalog=org.apache.spark.sql.delta.catalog.DeltaCatalog --conf spark.hadoop.fs.defaultFS=file:/// --conf spark.eventLog.enabled=false tests/test_member5_notebooks_local.py
   ```
-  Expect `08 OK`, `09 OK`, `07 OK` and finally `MEMBER 5 NOTEBOOK TEST PASSED`.
+  Expect `08 OK`, `09 OK`, `07 OK` and finally `NOTEBOOKS 07-09 TEST PASSED`.
 
 - [ ] **Charts from the cluster CSVs** (needs Python with matplotlib on the PC):
   ```powershell
@@ -56,7 +56,7 @@ Commands are for PowerShell, from `C:\school_projects\CP422_final`, with Docker 
   ```
   Expect `every checked block has an AI citation`. Then the whole repo, with `python tools/check_ai_citations.py`.
   On 2026-11-29 it listed cells and files of **other members** with no citation: notebooks 02–05,
-  `hadoop/summary/`, `hadoop/pig/run_pig.sh`, `hadoop/lookups/build_country_centroids.py` and Member 2's three
+  `hadoop/summary/`, `hadoop/pig/run_pig.sh`, `hadoop/lookups/build_country_centroids.py` and Dhairya Patel's three
   tests. Send them the list. A missing citation is fine only if no AI helped with that block.
 
 ## 2 · Local cluster (already run 2026-11-29; repeat only to double-check)
@@ -91,15 +91,15 @@ Run one job at a time, with nothing else running on the PC (no Docker tests, no 
     executors on two workers. `scaling_runs_v1_fixed8.csv` is the first version, with 8 shuffle partitions in the
     weak runs too.
 
-- [ ] **MapReduce vs Spark** (Member 2's script; it feeds `mr_vs_spark.png`), about 12 minutes:
+- [ ] **MapReduce vs Spark** (Dhairya Patel's script; it feeds `mr_vs_spark.png`), about 12 minutes:
   ```powershell
   docker exec namenode bash /opt/cp422/summary/bench_mr_vs_spark.sh 3
   ```
   Check `hadoop/output/benchmark/mr_vs_spark_summary.txt`: one `input_rows` value (3,195,940), one `output_rows` value
   (9,484), and `output comparison (last run): IDENTICAL`. Measured today: MapReduce median 46.3 s, Spark 20.9 s.
 
-- [ ] Optional, and agree it with Member 2 first: rebuild `hadoop/lookups/country_centroids.tsv` from the whole of
-  October. The command is in `hadoop/lookups/README.md`, and Member 2's handoff asks for it before the official Pig
+- [ ] Optional, and agree it with Dhairya Patel first: rebuild `hadoop/lookups/country_centroids.tsv` from the whole of
+  October. The command is in `hadoop/lookups/README.md`, and Dhairya Patel's handoff asks for it before the official Pig
   run. The committed file was built from 2 days only, so a few countries (ROM, BIH, SVN) have no centroid and are
   missing from 09's bubble maps. The choropleth maps don't use the file.
 - [ ] Re-render the charts (step 1), then stop the cluster to free the memory:
@@ -174,7 +174,7 @@ matplotlib figures. If one fails, the table below gives the likely fix.
 
 - [ ] Every notebook's widgets are back at their defaults (`sample_mode = true`, `reset_stream = true`,
   `bench_runs = 3`, `keep_bench_files = false`) before exporting.
-- [ ] File headers credit Andrew Lin ("Andrew Lin's task", "Reviewed and tested by Andrew Lin").
+- [ ] File headers credit Andrew Lin ("(Andrew Lin)" in the title, "Reviewed and tested by Andrew Lin").
 - [ ] Submit at least 3 hours before the 11:59 PM deadline.
 
 ## 6 · Still yours to write (no AI)

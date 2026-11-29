@@ -1,6 +1,6 @@
-"""Local check of Member 4's model logic (notebooks/model_common.py) on small synthetic weekly tables.
+"""Local check of Romin Gandhi's model logic (notebooks/model_common.py) on small synthetic weekly tables.
 
-It runs the same functions the 06_escalation_model notebook calls, on hand-made rows shaped like Member 3's
+It runs the same functions the 06_escalation_model notebook calls, on hand-made rows shaped like Neel Patel's
 dyad_weekly_features table:
   1. the "sharp rise" label and the naive baseline, worked out by hand (4-week baseline, ratio vs minimum rise,
      NULL label in the last week);
@@ -49,7 +49,7 @@ SCHEMA = ", ".join(["row_key STRING", "dyad STRING", "country_a STRING", "countr
 
 
 def weekly_rows(series):
-    """{dyad: ([material conflict count per week], [tone drop per week])} -> rows shaped like Member 3's table.
+    """{dyad: ([material conflict count per week], [tone drop per week])} -> rows shaped like Neel Patel's table.
     Only the columns the tests look at are realistic; the rest are simple functions of the count and the tone."""
     rows = []
     for dyad, (conf, drops) in series.items():

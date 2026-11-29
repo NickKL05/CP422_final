@@ -1,20 +1,20 @@
-"""Contract test: Member 3's notebooks get the same events from events_clean as from their own fallback.
+"""Contract test: Neel Patel's notebooks get the same events from events_clean as from their own fallback.
 
-Member 3's 03/04/05 notebooks read EVENTS_CLEAN when it exists (dyad_common.resolve_events_source), look up
+Neel Patel's 03/04/05 notebooks read EVENTS_CLEAN when it exists (dyad_common.resolve_events_source), look up
 the original GDELT column names, and run their own typing and rules again (typed_events -> flag_events). If the
-table is missing a column, or Member 2's rules and Member 3's rules disagree, their results would change
-silently. This test runs Member 3's real dyad_common.py (it is not copied into this test) and checks:
-  (a) edge-case rows: for every row, Member 2's rule (tag_drop_rule) equals Member 3's reason (flag_events),
+table is missing a column, or Dhairya Patel's rules and Neel Patel's rules disagree, their results would change
+silently. This test runs Neel Patel's real dyad_common.py (it is not copied into this test) and checks:
+  (a) edge-case rows: for every row, Dhairya Patel's rule (tag_drop_rule) equals Neel Patel's reason (flag_events),
       including duplicates (which copy is kept), the WSB/GZS/BAG remap, regions, unknown codes, bad numbers
       and dates under ANSI mode, lower-case and padded codes;
-  (b) the real 2-day sample: the per-rule counts are identical; the clean table has every column Member 3
-      needs, with the event codes as strings; Member 3's rules mark EVERY row of the clean table eligible; and
-      the clean GLOBALEVENTIDs equal the IDs Member 3's fallback keeps;
+  (b) the real 2-day sample: the per-rule counts are identical; the clean table has every column Neel Patel
+      needs, with the event codes as strings; Neel Patel's rules mark EVERY row of the clean table eligible; and
+      the clean GLOBALEVENTIDs equal the IDs Neel Patel's fallback keeps;
   (c) downstream: dyad_common.eligible_events (recency window, dyad keys, event-root join) gives exactly the
       same rows from the clean table as from bronze, so every later table (daily index, weekly features,
       network) is unchanged.
 
-Needs Member 3's notebooks/dyad_common.py: after the member3 branch is merged it is in notebooks/; before that,
+Needs Neel Patel's notebooks/dyad_common.py: after the member3 branch is merged it is in notebooks/; before that,
 put a checkout of their notebooks folder on PYTHONPATH. Run (from the repo root, Docker running):
   docker run --rm -v "$PWD":/repo -v <folder with the sample>:/sample:ro [-v <member3 checkout>:/m3:ro \
     -e PYTHONPATH=/m3/notebooks] -w /repo cp422/hadoop-stack:1.0 \
@@ -32,7 +32,7 @@ import gdelt_common as gc  # noqa: E402
 try:
     import dyad_common as dc  # noqa: E402
 except ImportError:
-    sys.exit("FAILED: Member 3's dyad_common.py is not importable. Merge the member3 branch, or put their "
+    sys.exit("FAILED: Neel Patel's dyad_common.py is not importable. Merge the member3 branch, or put their "
              "notebooks folder on PYTHONPATH (see this file's docstring).")
 from pyspark.sql import SparkSession, functions as F  # noqa: E402
 
@@ -87,7 +87,7 @@ for i, over in enumerate(cases):
     r.update(over)
     rows.append([r[c] for c in gc.GDELT_V1_COLUMNS] + [f"case{i:03d}", 2026, 10])
 # Duplicates: three copies of one ID that differ in DATEADDED and NumMentions (no exact ties, where either
-# implementation may keep any copy). Member 3 keeps the earliest DATEADDED, then the most mentions.
+# implementation may keep any copy). Neel Patel keeps the earliest DATEADDED, then the most mentions.
 for k, (added, mentions) in enumerate([("20261012", "5"), ("20261011", "3"), ("20261011", "8")]):
     r = dict(BASE, GLOBALEVENTID="2000", DATEADDED=added, NumMentions=mentions, GoldsteinScale=str(500 + k))
     rows.append([r[c] for c in gc.GDELT_V1_COLUMNS] + [f"dup{k}", 2026, 10])
@@ -120,7 +120,7 @@ fb_flagged = dc.flag_events(dc.typed_events(bronze), M3_LK, spark)
 m3_counts = {r["reason"]: r["count"] for r in fb_flagged.groupBy("reason").count().collect()}
 print(f"[b] bronze {n_bronze:,} rows, events_clean {n_clean:,} rows")
 for reason in dc.REASONS:
-    print(f"    {reason:<20} Member 2 {m2_counts.get(reason, 0):>8,}   Member 3 fallback {m3_counts.get(reason, 0):>8,}")
+    print(f"    {reason:<20} Dhairya Patel {m2_counts.get(reason, 0):>8,}   Neel Patel fallback {m3_counts.get(reason, 0):>8,}")
 assert m2_counts == m3_counts, (m2_counts, m3_counts)
 
 # The table has what resolve_events_source() needs, with the event codes still strings.
@@ -132,20 +132,20 @@ assert {"file_year", "file_month"} <= set(lower)
 assert all(dtypes[c] == "string" for c in ["EventCode", "EventBaseCode", "EventRootCode", "GLOBALEVENTID"])
 assert dtypes["SQLDATE"] == dtypes["DATEADDED"] == "date"
 
-# Member 3's rules find nothing left to remove in the clean table.
+# Neel Patel's rules find nothing left to remove in the clean table.
 on_clean = dc.flag_events(dc.typed_events(clean), M3_LK, spark)
 on_clean_counts = {r["reason"]: r["count"] for r in on_clean.groupBy("reason").count().collect()}
-print(f"    Member 3's rules on events_clean: {on_clean_counts}")
+print(f"    Neel Patel's rules on events_clean: {on_clean_counts}")
 assert on_clean_counts == {"eligible": n_clean}, on_clean_counts
 
 fb_ids = fb_flagged.where("reason = 'eligible'").select(F.col("event_id").alias("id"))
 my_ids = clean.select(F.col("GLOBALEVENTID").alias("id"))
 only_m3, only_m2 = fb_ids.subtract(my_ids).count(), my_ids.subtract(fb_ids).count()
-print(f"    IDs only in Member 3's fallback: {only_m3}; only in events_clean: {only_m2}")
+print(f"    IDs only in Neel Patel's fallback: {only_m3}; only in events_clean: {only_m2}")
 assert only_m3 == 0 and only_m2 == 0
 
 # ------------------------------------------------------------------------------------------------
-# (c) downstream: the clean dyadic events Member 3 builds everything from
+# (c) downstream: the clean dyadic events Neel Patel builds everything from
 # ------------------------------------------------------------------------------------------------
 lags = {r["lag_bucket"]: r["count"] for r in fb_flagged.where("reason = 'eligible'")
         .groupBy(dc.lag_bucket_col().alias("lag_bucket")).count().collect()}
@@ -164,4 +164,4 @@ print(f"[c] recency N = {n_days}; eligible_events rows from bronze {len(a_rows):
 assert len(a_rows) > 0 and a_rows == b_rows, "eligible_events differs between the fallback and events_clean"
 
 spark.stop()
-print("MEMBER 3 CONTRACT TEST PASSED")
+print("DYAD CONTRACT TEST PASSED")

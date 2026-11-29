@@ -1,25 +1,25 @@
 # Databricks notebook source
 # MAGIC %md
-# MAGIC # 03 · Dyad tone index and weekly features (Member 3)
+# MAGIC # 03 · Dyad tone index and weekly features (Neel Patel)
 # MAGIC
 # MAGIC AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this notebook (events source switch, cleaning, dyads, rolling tone index, weekly features, export). Reviewed and tested by Neel Patel.
 # MAGIC
 # MAGIC **Research question:** does news tone lead conflict? For every pair of states (a *dyad*) this notebook builds a
 # MAGIC rolling 7-day news-tone index weighted by `NumMentions`, weekly counts of material conflict, and one row per dyad
-# MAGIC per week of features for the model (Member 4). The question becomes: does a drop in a dyad's tone in week *t*
+# MAGIC per week of features for the model (Romin Gandhi). The question becomes: does a drop in a dyad's tone in week *t*
 # MAGIC predict a rise in its material conflict in week *t + 1*?
 # MAGIC
 # MAGIC | Step | What happens | Output |
 # MAGIC | --- | --- | --- |
-# MAGIC | 1 | Choose the events source (Member 2's cleaned table, or a cast-and-clean fallback over `events_bronze`) | |
+# MAGIC | 1 | Choose the events source (Dhairya Patel's cleaned table, or a cast-and-clean fallback over `events_bronze`) | |
 # MAGIC | 2 | Size the shuffle partitions from the input | |
 # MAGIC | 3 | Load the CAMEO lookups from the repo and broadcast them | |
 # MAGIC | 4 | Type the columns with `try_cast`, flag every cleaning and dyad rule, report the funnel | `m3_cleaning_funnel_*` |
 # MAGIC | 5 | Choose the recency window N from the data; find the complete days and weeks | `m3_lag_distribution_*` |
 # MAGIC | 6 | Keep clean dyadic events on complete days | `m3_dyad_events_*` |
 # MAGIC | 7 | Aggregate to dyad-day sums | `m3_dyad_day_*` |
-# MAGIC | 8 | Rolling 7-day mentions-weighted tone (Spark SQL window, `RANGE` frame) | `dyad_daily_index_*` (Member 5, HBase) |
-# MAGIC | 9 | Dense dyad x week calendar and weekly features | `dyad_weekly_features_*` (Member 4) |
+# MAGIC | 8 | Rolling 7-day mentions-weighted tone (Spark SQL window, `RANGE` frame) | `dyad_daily_index_*` (Andrew Lin, HBase) |
+# MAGIC | 9 | Dense dyad x week calendar and weekly features | `dyad_weekly_features_*` (Romin Gandhi) |
 # MAGIC | 10 | Checks, run parameters, CSV export | `m3_run_params_*`, CSV files in the volume |
 # MAGIC
 # MAGIC **Time axis.** Days and weeks use `SQLDATE`, the date the event happened, as the team agreed. `DATEADDED`, the date
@@ -48,7 +48,7 @@ dbutils.widgets.dropdown("sample_mode", "true", ["true", "false"], "SAMPLE_MODE"
 # MAGIC ## Setup: imports, widgets, output table names
 # MAGIC
 # MAGIC Two extra widgets, both safe to leave at their defaults:
-# MAGIC - `events_source`: `auto` uses Member 2's cleaned table if it exists, otherwise the fallback. The other two values force one source.
+# MAGIC - `events_source`: `auto` uses Dhairya Patel's cleaned table if it exists, otherwise the fallback. The other two values force one source.
 # MAGIC - `recency_days`: `auto` picks N from the data (step 5). A number overrides it, for example to reuse the N chosen on full data.
 # MAGIC
 # MAGIC Two fixed settings control which dyads go into the weekly feature table (step 9):
@@ -70,7 +70,7 @@ dbutils.widgets.dropdown("recency_days", "auto", ["auto"] + [str(n) for n in ran
 MIN_EVENTS_PER_WEEK = 5
 SELECTION_FRACTION = 0.5
 
-# Separate names per mode: Member 1's sample-mode Run All must not overwrite the full-data tables.
+# Separate names per mode: Nick Kunde-Lenny's sample-mode Run All must not overwrite the full-data tables.
 SUFFIX = "_sample" if SAMPLE_MODE else "_full"
 T = lambda name: f"{CATALOG}.{SCHEMA}.{name}{SUFFIX}"
 T_FUNNEL, T_LAGS = T("m3_cleaning_funnel"), T("m3_lag_distribution")
@@ -87,20 +87,20 @@ print(f"SAMPLE_MODE={SAMPLE_MODE}  files {RANGE_START}..{RANGE_END}  outputs end
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC ## 1 · Events source: Member 2's cleaned table, or the fallback
+# MAGIC ## 1 · Events source: Dhairya Patel's cleaned table, or the fallback
 # MAGIC
-# MAGIC Member 2 owns the typed, cleaned events table. Until it exists, this notebook reads `events_bronze`, where every
+# MAGIC Dhairya Patel owns the typed, cleaned events table. Until it exists, this notebook reads `events_bronze`, where every
 # MAGIC column is still a string, and applies the same rules itself. Everything downstream reads from a single variable,
-# MAGIC `EVENTS_SOURCE`. The name of Member 2's table, `EVENTS_CLEAN`, comes from `00_config`, so it is defined in one
+# MAGIC `EVENTS_SOURCE`. The name of Dhairya Patel's table, `EVENTS_CLEAN`, comes from `00_config`, so it is defined in one
 # MAGIC place for every notebook. As soon as that table exists in the workspace, `auto` picks it up with no code change.
 # MAGIC
 # MAGIC The choice is printed in a banner, because results produced from the fallback must never be mistaken for results
-# MAGIC produced from Member 2's table.
+# MAGIC produced from Dhairya Patel's table.
 # MAGIC
 # MAGIC The rules in step 4 are applied to **either** source. They are idempotent (a row that is already clean passes them
-# MAGIC unchanged), so the results don't depend on exactly which rules Member 2's table already applied.
+# MAGIC unchanged), so the results don't depend on exactly which rules Dhairya Patel's table already applied.
 # MAGIC
-# MAGIC **Coverage guard.** Member 2's table is only used if it holds every file month that `events_bronze` holds for this
+# MAGIC **Coverage guard.** Dhairya Patel's table is only used if it holds every file month that `events_bronze` holds for this
 # MAGIC run's range. If `02_clean_events` was only run in sample mode (October) and this notebook runs on the full year,
 # MAGIC `auto` falls back to `events_bronze` and the banner says which months were missing, rather than silently analysing
 # MAGIC one month as if it were the year. With `events_source = member2_clean`, a gap stops the run instead.
@@ -175,7 +175,7 @@ print(f"in effect: spark.sql.shuffle.partitions={conf_get('spark.sql.shuffle.par
 # MAGIC in one member's workspace, so this notebook runs the same way in every account.
 # MAGIC - **States:** 261 CAMEO country codes, minus 25 region codes (`EUR`, `MEA`, ...) and minus 3 sub-state codes,
 # MAGIC   which leaves 233 states.
-# MAGIC - **Remap (cleaning rule shared with Member 2):** `WSB` (West Bank) and `GZS` (Gaza Strip) become `PSE`, and `BAG`
+# MAGIC - **Remap (cleaning rule shared with Dhairya Patel):** `WSB` (West Bank) and `GZS` (Gaza Strip) become `PSE`, and `BAG`
 # MAGIC   (Baghdad) becomes `IRQ`. The remap runs before the same-country rule, so a `WSB`–`PSE` event becomes `PSE`–`PSE`
 # MAGIC   and is dropped as domestic.
 # MAGIC - **Event codes stay strings.** `010` and `10` are different CAMEO codes.
@@ -239,12 +239,12 @@ for ln in join_lines[:4]:
 # MAGIC The first table counts rows per rule. It is saved, so the report can quote it without re-running.
 # MAGIC
 # MAGIC **Which funnel to quote.** On the fallback path the input is raw bronze, so this table is the full cleaning funnel.
-# MAGIC When the input is Member 2's table, those rows are already clean, so nearly everything here is `eligible`, and the
-# MAGIC rows removed by each rule are in Member 2's `clean_audit` table instead. The cell prints which case applies.
+# MAGIC When the input is Dhairya Patel's table, those rows are already clean, so nearly everything here is `eligible`, and the
+# MAGIC rows removed by each rule are in Dhairya Patel's `clean_audit` table instead. The cell prints which case applies.
 # MAGIC
 # MAGIC The second table counts **actor values**, two per event, for every code that was remapped, excluded as a region,
 # MAGIC or not found. It shows how many values the `WSB`/`GZS`/`BAG` remap rewrote, and which unknown codes (if any) are
-# MAGIC worth adding to the lookup. On Member 2's table the remapped codes still appear here, because that table keeps
+# MAGIC worth adding to the lookup. On Dhairya Patel's table the remapped codes still appear here, because that table keeps
 # MAGIC the original codes.
 
 # COMMAND ----------
@@ -267,7 +267,7 @@ funnel_pd = pd.DataFrame([(i + 1, r, by_reason[r], by_reason[r] / total_input) f
 save(spark.createDataFrame(funnel_pd), T_FUNNEL)
 display(funnel_pd)
 if use_member2:
-    print(f"note: the input is Member 2's already-clean table, so this funnel shows the input as clean. For rows removed "
+    print(f"note: the input is Dhairya Patel's already-clean table, so this funnel shows the input as clean. For rows removed "
           f"per cleaning rule, quote {CATALOG}.{SCHEMA}.clean_audit (or re-run with events_source = bronze_fallback).")
 
 code_pd = dc.code_side_stats(flagged, lk).orderBy("status", F.desc("count")).toPandas()
@@ -302,7 +302,7 @@ for status, label in [("remapped", "remapped sub-state codes"), ("region_exclude
 # MAGIC both ends are dropped. Weeks are keyed by their Monday date, never by week-of-year, which wraps at New Year.
 # MAGIC
 # MAGIC **Timing for the model.** With this axis, week *t*'s features are final N days after the week ends, when its
-# MAGIC late reports have arrived. Member 4 should treat a week's features as known at `week_end + N`.
+# MAGIC late reports have arrived. Romin Gandhi should treat a week's features as known at `week_end + N`.
 
 # COMMAND ----------
 
@@ -417,7 +417,7 @@ print(f"{T_DYAD_DAY}: {dyad_day_rows:,} dyad-days")
 # MAGIC Days before `FIRST_FULL_WINDOW_DAY` (the first complete day + 6) are computed but not saved: their window would
 # MAGIC reach back before the first complete day.
 # MAGIC
-# MAGIC **Output for Member 5 (HBase):** `dyad_daily_index_*`, one row per dyad per active day. Its `row_key` is
+# MAGIC **Output for Andrew Lin (HBase):** `dyad_daily_index_*`, one row per dyad per active day. Its `row_key` is
 # MAGIC `dyad#yyyyMMdd`, for example `CHN_USA#20261015`.
 
 # COMMAND ----------
@@ -453,13 +453,13 @@ display(daily_df.where(F.col("dyad") == top_dyad).orderBy("event_date")
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC ## 9 · Weekly feature table (Member 4)
+# MAGIC ## 9 · Weekly feature table (Romin Gandhi)
 # MAGIC
 # MAGIC **Week:** Monday to Sunday by `SQLDATE`, keyed by `week_start`. Only the complete weeks from step 5 are used.
 # MAGIC
 # MAGIC **Which dyads:** dyads averaging at least `MIN_EVENTS_PER_WEEK` events a week over the **first half** of the weeks.
 # MAGIC Judging activity over the whole period would let the test weeks decide what is in the data (selection leakage).
-# MAGIC Member 4's training period must cover at least the first half of the weeks for this to hold.
+# MAGIC Romin Gandhi's training period must cover at least the first half of the weeks for this to hold.
 # MAGIC
 # MAGIC **Dense calendar:** every selected dyad × every complete week.
 # MAGIC - In a week with no events, counts are 0 ("nothing reported" is a real observation) and tone is NULL (there is no
@@ -480,7 +480,7 @@ display(daily_df.where(F.col("dyad") == top_dyad).orderBy("event_date")
 # MAGIC | `weeks_of_history` | how many earlier weeks the trailing columns could use (fewer than 4 at the start) |
 # MAGIC | `label_material_conflict_next_week`, `label_conflict_share_next_week` | **targets, not features** (`LEAD`). NULL in the last week |
 # MAGIC
-# MAGIC The `label_` columns hold next week's raw values. Member 4 turns them into the "sharp rise" label, so the exact
+# MAGIC The `label_` columns hold next week's raw values. Romin Gandhi turns them into the "sharp rise" label, so the exact
 # MAGIC definition stays with the model. Any scaling must be fitted on the training weeks only. `row_key` is `dyad#yyyyMMdd`
 # MAGIC of `week_start`.
 
@@ -544,9 +544,9 @@ print(f"checks passed: weekly {chk['rows']:,} rows = {n_selected:,} dyads x {len
 # MAGIC The parameters of this run go into a one-row table. Notebooks 04 and 05 read the same N and complete days from it,
 # MAGIC and the report quotes it.
 # MAGIC
-# MAGIC Each member has their own Free Edition workspace, so Member 4 can't read this workspace's tables. The weekly feature
+# MAGIC Each member has their own Free Edition workspace, so Romin Gandhi can't read this workspace's tables. The weekly feature
 # MAGIC table is therefore also written as a single CSV file to the volume, to download from **Catalog → workspace → gdelt →
-# MAGIC raw → exports/member3**. In sample mode the daily index is exported too, for Member 5's HBase load on the local
+# MAGIC raw → exports/member3**. In sample mode the daily index is exported too, for Andrew Lin's HBase load on the local
 # MAGIC cluster, which holds the same October sample.
 
 # COMMAND ----------
@@ -580,7 +580,7 @@ display(spark.table(T_PARAMS))
 # MAGIC %md
 # MAGIC ## 12 · First look
 # MAGIC
-# MAGIC These tables are descriptive only and don't test the research question; that is the model's job (Member 4).
+# MAGIC These tables are descriptive only and don't test the research question; that is the model's job (Romin Gandhi).
 # MAGIC - The most-reported dyads, with country names from the lookup.
 # MAGIC - The most common material-conflict event types, named through the broadcast-joined CAMEO event codes.
 

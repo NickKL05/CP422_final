@@ -1,10 +1,10 @@
-"""Helpers for Member 4's escalation model notebook (06_escalation_model).
+"""Helpers for Romin Gandhi's escalation model notebook (06_escalation_model).
 
 Kept free of Databricks-only APIs (dbutils, display) and of the RDD API and .cache(), for the same reasons as
 dyad_common.py: the notebook imports it from the Git folder, it has to run on serverless (Spark Connect), and
 tests/test_model_local.py runs the exact same functions on a local Spark with synthetic rows.
 
-Input: Member 3's weekly feature table (one row per dyad per complete Monday-to-Sunday week, dense calendar).
+Input: Neel Patel's weekly feature table (one row per dyad per complete Monday-to-Sunday week, dense calendar).
 See docs/handoff-member3-features.md for its columns and the "rules that keep the model honest".
 
 AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this module (label and naive baseline, time split, class
@@ -22,7 +22,7 @@ MIN_RISE = 3
 # never NULL (the first week of the range has a baseline too), and it only uses weeks up to t, so it never sees t+1.
 BASELINE_WEEKS = 4
 
-LABEL_SOURCE = "label_material_conflict_next_week"  # Member 3's LEAD column: next week's count. Target, never a feature.
+LABEL_SOURCE = "label_material_conflict_next_week"  # Neel Patel's LEAD column: next week's count. Target, never a feature.
 
 # Features: every backward-looking column of the weekly table, plus the baseline above. Heavy-tailed counts get
 # log1p, so one huge dyad (thousands of events) doesn't dominate a linear model. Tone and shares stay as they are.
@@ -43,7 +43,7 @@ KEEP = ["row_key", "dyad", "country_a", "country_b", "week_start", "label", "nai
 def add_label(weekly, ratio=RISE_RATIO, min_rise=MIN_RISE, baseline_weeks=BASELINE_WEEKS):
     """Add the baseline, the binary label and the naive baseline's prediction.
 
-    The ROWS frame counts calendar weeks because Member 3's table is a dense calendar (every selected dyad has a row
+    The ROWS frame counts calendar weeks because Neel Patel's table is a dense calendar (every selected dyad has a row
     for every week, with 0 counts in empty weeks).
     label is NULL in the last week (no next week inside the range) and must be dropped before training.
     naive_pred is the "next week looks like this week" baseline pushed through the same rule: predict a rise if THIS

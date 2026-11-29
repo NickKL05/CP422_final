@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Strong and weak scaling of Spark on the local YARN cluster, over executor cores 1, 2, 4 and 8 (Andrew Lin's task).
+# Strong and weak scaling of Spark on the local YARN cluster, over executor cores 1, 2, 4 and 8 (Andrew Lin).
 # Run INSIDE the namenode container, with nothing else running on the cluster:
 #   docker exec namenode bash /opt/cp422/scaling/run_scaling.sh [runs=3]
 #
-# Workload: Member 2's events-per-country-per-day job, hadoop/summary/summary_spark.py, unchanged. It is the same job
-# that the MR-vs-Spark benchmark times. Its job_seconds starts once the session is up and every executor has
+# Workload: Dhairya Patel's events-per-country-per-day job, hadoop/summary/summary_spark.py, unchanged.
+# It is the same job that the MR-vs-Spark benchmark times. Its job_seconds starts once the session is up and every executor has
 # registered (minRegisteredResourcesRatio=1.0 below), so the curves measure the parallel work, not YARN start-up.
 #   strong: the whole of October (31 daily files, 1.2 GB) in every configuration
 #   weak:   3 daily files per core (1 core: 3 files ... 8 cores: 24 files)

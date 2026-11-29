@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render the local cluster's performance results to PNG (Andrew Lin's task).
+"""Render the local cluster's performance results to PNG (Andrew Lin).
 
     python tools/make_perf_charts.py [--bench-dir hadoop/output/benchmark] [--out hadoop/output/benchmark/charts]
                                      [--databricks-dir <folder with notebook 08's CSV exports>]
@@ -7,7 +7,7 @@
 Reads the CSVs that the cluster scripts write to hadoop/output/benchmark/ and draws, with notebooks/perf_charts.py:
   scaling.png          strong-scaling speedup with the Amdahl fit, and strong/weak efficiency (scaling_runs.csv)
   lookup_latency.png   HBase vs Spark lookup latency (hbase_lookup_latency.csv + spark_lookup_latency.csv)
-  mr_vs_spark.png      Member 2's MapReduce vs Spark benchmark (mr_vs_spark.csv), if it has been run
+  mr_vs_spark.png      Dhairya Patel's MapReduce vs Spark benchmark (mr_vs_spark.csv), if it has been run
 With --databricks-dir, it also redraws notebook 08's charts from its exported m5_bench_summary_*.csv and
 m5_bench_storage_*.csv (download them from the volume's exports/member5 folder).
 
@@ -61,7 +61,7 @@ def main():
     if mr:
         made.append(pc.save(pc.mr_vs_spark_chart(mr), os.path.join(out, "mr_vs_spark.png")))
     else:
-        print("mr_vs_spark.csv not found: Member 2's hadoop/summary/bench_mr_vs_spark.sh has not been run")
+        print("mr_vs_spark.csv not found: Dhairya Patel's hadoop/summary/bench_mr_vs_spark.sh has not been run")
 
     if args.databricks_dir:
         for summary_path in sorted(glob.glob(os.path.join(args.databricks_dir, "m5_bench_summary_*.csv"))):

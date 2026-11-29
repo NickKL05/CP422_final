@@ -1,6 +1,6 @@
 # Databricks notebook source
 # MAGIC %md
-# MAGIC # 08 · Benchmarks and performance charts (Andrew Lin's task)
+# MAGIC # 08 · Benchmarks and performance charts (Andrew Lin)
 # MAGIC
 # MAGIC AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this notebook (benchmark design, timing harness, charts). Reviewed and tested by Andrew Lin.
 # MAGIC
@@ -13,10 +13,10 @@
 # MAGIC `hadoop/output/benchmark/`:
 # MAGIC - the strong and weak **scaling study** over 1, 2, 4 and 8 executor cores, with its Amdahl's-law fit;
 # MAGIC - **HBase lookup times** against the same lookups in Spark;
-# MAGIC - Member 2's **MapReduce vs Spark** benchmark, if it has been run.
+# MAGIC - Dhairya Patel's **MapReduce vs Spark** benchmark, if it has been run.
 # MAGIC
 # MAGIC **Workloads.** Both are the project's own code, not synthetic queries:
-# MAGIC - `dyad_day` is Member 3's pipeline: typing, cleaning rules, a window de-duplication on `event_id` (a full
+# MAGIC - `dyad_day` is Neel Patel's pipeline: typing, cleaning rules, a window de-duplication on `event_id` (a full
 # MAGIC   shuffle), three broadcast joins (the state lookup for each actor, and the CAMEO root codes), the recency
 # MAGIC   filter and the dyad-day aggregation;
 # MAGIC - `country_day` is a light scan and aggregate that reads only 4 of the 58 columns: events, mentions and tone
@@ -72,7 +72,7 @@ KEEP_FILES = dbutils.widgets.get("keep_bench_files") == "true"
 SIZES = [1, 2, 4, 8, 16] if SAMPLE_MODE else [1, 2, 4, 8, 16, 31]   # days of October 2026
 SCAN_SIZES = [1, 4, SIZES[-1]]                                       # the light workload needs fewer points
 PARTITIONS = [8, 32, 128, 512]
-RECENCY_DAYS = 1          # fixed, so every size does the same work per row (Member 3's rule gives N = 1 on October)
+RECENCY_DAYS = 1          # fixed, so every size does the same work per row (Neel Patel's rule gives N = 1 on October)
 BENCH_START = dt.date(2026, 10, 1)
 
 SUFFIX = "_sample" if SAMPLE_MODE else "_full"
@@ -159,7 +159,7 @@ def source(fmt, k):
 
 
 def dyad_day(df, k, partitions=None):
-    """Member 3's pipeline up to the dyad-day sums (03 steps 4-7) over k days."""
+    """Neel Patel's pipeline up to the dyad-day sums (03 steps 4-7) over k days."""
     typed = dc.typed_events(df)
     if partitions:
         # A hash partitioning on event_id satisfies the de-duplication window, so this IS the pipeline's main
@@ -304,7 +304,7 @@ print(f"charts saved to {CHART_DIR}")
 # MAGIC These numbers were measured on the 3-worker Docker cluster (`hadoop/`), with the commands in
 # MAGIC `hadoop/scaling/run_scaling.sh`, `hadoop/serving/run_serving.sh` and `hadoop/summary/bench_mr_vs_spark.sh`,
 # MAGIC and committed as CSV. This notebook only reads and charts them.
-# MAGIC - **Scaling.** Member 2's summary job on 1, 2, 4 and 8 executor cores. Strong scaling keeps all of October
+# MAGIC - **Scaling.** Dhairya Patel's summary job on 1, 2, 4 and 8 executor cores. Strong scaling keeps all of October
 # MAGIC   and 8 shuffle partitions; weak scaling uses 3 files and 1 shuffle partition per core. The Amdahl serial
 # MAGIC   fraction *f* is fitted to the strong-scaling speedups (`bench_common.fit_amdahl`). The Karp-Flatt column is
 # MAGIC   the serial fraction implied by each point on its own. The settings are listed in `hadoop/scaling/run_scaling.sh`.
@@ -353,7 +353,7 @@ if mr:
     pc.save(fig, f"{CHART_DIR}/mr_vs_spark.png")
     display(fig)
 else:
-    print("mr_vs_spark.csv not in the repo yet: Member 2's hadoop/summary/bench_mr_vs_spark.sh has not been run")
+    print("mr_vs_spark.csv not in the repo yet: Dhairya Patel's hadoop/summary/bench_mr_vs_spark.sh has not been run")
 
 # COMMAND ----------
 

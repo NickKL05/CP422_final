@@ -1,6 +1,6 @@
 # Databricks notebook source
 # MAGIC %md
-# MAGIC # 02 · Typed schema and cleaning (Member 2)
+# MAGIC # 02 · Typed schema and cleaning (Dhairya Patel)
 # MAGIC
 # MAGIC Reads **`workspace.gdelt.events_bronze`** (58 STRING columns, loaded by `01_load_gdelt`) for the selected file-date range,
 # MAGIC casts every column to its proper type, applies the cleaning rules and writes:
@@ -10,10 +10,10 @@
 # MAGIC | `workspace.gdelt.events_clean` (`EVENTS_CLEAN` in `00_config`) | Typed, cleaned events with the **original GDELT column names**. Delta, partitioned by `file_year`, `file_month` (file date = `DATEADDED`, same as bronze) |
 # MAGIC | `workspace.gdelt.clean_audit` | Data-quality audit: rows in and rows affected by each rule, per file month |
 # MAGIC
-# MAGIC **Contract with Member 3.** `03_dyad_tone_index`, `04_actor_network` and `05_skew_salting_ab` read `EVENTS_CLEAN` when it exists
+# MAGIC **Contract with Neel Patel.** `03_dyad_tone_index`, `04_actor_network` and `05_skew_salting_ab` read `EVENTS_CLEAN` when it exists
 # MAGIC (`dyad_common.resolve_events_source`). They look columns up by their original GDELT names and re-apply their own typing and rules,
 # MAGIC so this table uses the same types as `dyad_common.typed_events()` and the same rules, in the same order, with the same lookups
-# MAGIC (`lookups/`). Member 3's notebooks then switch over with no code change and give the same results. Section 7 checks this live.
+# MAGIC (`lookups/`). Neel Patel's notebooks then switch over with no code change and give the same results. Section 7 checks this live.
 # MAGIC
 # MAGIC Both tables are written with `replaceWhere` on the processed months only, so a sample-mode run (October 2026)
 # MAGIC replaces October and never wipes full-year data written by an earlier full run. All the logic lives in
@@ -36,10 +36,10 @@ import time
 from pyspark.sql import functions as F
 import gdelt_common as gc
 
-# EVENTS_CLEAN comes from 00_config (Member 3's notebooks read the same name). The audit table is only ours.
-CLEAN_AUDIT = f"{CATALOG}.{SCHEMA}.clean_audit"     # rows affected by each cleaning rule per file month (Member 2)
+# EVENTS_CLEAN comes from 00_config (Neel Patel's notebooks read the same name). The audit table is only ours.
+CLEAN_AUDIT = f"{CATALOG}.{SCHEMA}.clean_audit"     # rows affected by each cleaning rule per file month (Dhairya Patel)
 
-# CAMEO lookups from the repo's lookups/ folder: the same files Member 3's dyad_common.load_lookups() reads.
+# CAMEO lookups from the repo's lookups/ folder: the same files Neel Patel's dyad_common.load_lookups() reads.
 LK = gc.load_cameo_lookups()
 
 # Months touched by RANGE_START..RANGE_END, written on the PARTITION columns so Delta prunes partitions
@@ -80,13 +80,13 @@ print(f"GDELT 1.0: {len(gc.GDELT_V1_COLUMNS)} columns, GDELT 2.0: {len(gc.GDELT_
 # MAGIC %md
 # MAGIC ## 2. Cleaning rules
 # MAGIC
-# MAGIC The same rules, order and names as Member 3's fallback (`dyad_common.flag_events`). Each row is tagged with the **first** rule
+# MAGIC The same rules, order and names as Neel Patel's fallback (`dyad_common.flag_events`). Each row is tagged with the **first** rule
 # MAGIC it fails, so a dropped row is counted once and the audit adds up (`rows_in = clean + rows dropped`).
 # MAGIC
 # MAGIC | # | Rule | Drops a row when | Why |
 # MAGIC | --- | --- | --- | --- |
 # MAGIC | 1 | `missing_event_id` | no `GLOBALEVENTID` | An event without an ID can't be de-duplicated or joined |
-# MAGIC | 2 | `duplicate_event_id` | a later copy of an ID already kept | The same event must not be counted twice. The **earliest** report is kept (smallest `DATEADDED`, then most `NumMentions`, as Member 3 does), then smallest `source_file`, `SOURCEURL` and a row hash, so re-runs give identical tables |
+# MAGIC | 2 | `duplicate_event_id` | a later copy of an ID already kept | The same event must not be counted twice. The **earliest** report is kept (smallest `DATEADDED`, then most `NumMentions`, as Neel Patel does), then smallest `source_file`, `SOURCEURL` and a row hash, so re-runs give identical tables |
 # MAGIC | 3 | `invalid_date` | `SQLDATE` or `DATEADDED` missing or not a real date | Weekly windows need a real event date |
 # MAGIC | 4 | `missing_country` | `Actor1CountryCode` or `Actor2CountryCode` missing | The question is about conflict *between states*: no second country, no dyad. `Actor*Geo_CountryCode` is not a fallback (FIPS codes, not CAMEO) |
 # MAGIC | 5 | `region_code` | either actor is one of the 25 regions in `lookups/cameo_nonstate_codes.txt` (`EUR`, `MEA`, ...) | A region is not a state |
@@ -97,11 +97,11 @@ print(f"GDELT 1.0: {len(gc.GDELT_V1_COLUMNS)} columns, GDELT 2.0: {len(gc.GDELT_
 # MAGIC **Invalid coordinates are set to NULL, not dropped** (`invalid_coordinates`, counted in the audit with action `set_null`). For each of the
 # MAGIC three geographies, a latitude/longitude pair is kept only if both parse, latitude is in [-90, 90], longitude in [-180, 180], and it
 # MAGIC isn't exactly (0, 0), a placeholder in the Gulf of Guinea. Otherwise both values become NULL. Dropping the row would remove valid tone
-# MAGIC and conflict data that Member 3 uses, and the dyad analysis doesn't use coordinates.
+# MAGIC and conflict data that Neel Patel uses, and the dyad analysis doesn't use coordinates.
 # MAGIC
-# MAGIC **No recency rule here.** Articles mention events from up to ~10 years earlier. Member 3 keeps reports with `0 <= DATEADDED - SQLDATE <= N`
+# MAGIC **No recency rule here.** Articles mention events from up to ~10 years earlier. Neel Patel keeps reports with `0 <= DATEADDED - SQLDATE <= N`
 # MAGIC and chooses N from the lag distribution of these clean rows, so the old events stay in this table. The table also keeps the
-# MAGIC **original** actor codes (`WSB`, not `PSE`); Member 3's remap is idempotent.
+# MAGIC **original** actor codes (`WSB`, not `PSE`); Neel Patel's remap is idempotent.
 # MAGIC
 # MAGIC Duplicates are found within the processed range (one month in sample mode, the whole range in a full run).
 
@@ -245,7 +245,7 @@ print(f"bronze rows {bronze_rows:,} | audit rows_in {tot.rows_in:,} | clean {chk
 print(f"distinct GLOBALEVENTID {chk.ids:,} | missing id {chk.null_id} | missing date {chk.null_date} | actor not a state {chk.not_states} | "
       f"same country after remap {chk.same_country} | invalid measure {chk.bad_measure} | invalid coordinates left {chk.bad_coords}")
 print(f"SQLDATE {chk.min_sqldate}..{chk.max_sqldate}; {chk.older_30d:,} kept rows are reports more than 30 days after the event "
-      f"(kept on purpose: Member 3's recency window removes them). Code column types: {code_types}")
+      f"(kept on purpose: Neel Patel's recency window removes them). Code column types: {code_types}")
 assert tot.rows_in == bronze_rows, "audit rows_in differs from the bronze row count"
 assert tot.rows_in == chk.rows + dropped_total, "rows_in != clean + dropped"
 assert tot.rows_clean == chk.rows, "events_clean row count differs from the audit"
@@ -265,7 +265,7 @@ display(ec.select("GLOBALEVENTID", "SQLDATE", "DATEADDED", "Actor1CountryCode", 
 # MAGIC %md
 # MAGIC ## 6. Demo: one GDELT 2.0 15-minute file with the 61-column schema
 # MAGIC Downloads one small 15-minute export (about 1 MB) into the volume, reads it with `gc.read_15min_csvs()` and runs the same
-# MAGIC typing and cleaning on it. GDELT 2.0 is not part of `events_clean` (Member 5's streaming job reuses the reader). If the download fails,
+# MAGIC typing and cleaning on it. GDELT 2.0 is not part of `events_clean` (Andrew Lin's streaming job reuses the reader). If the download fails,
 # MAGIC this cell prints a message and the notebook carries on.
 
 # COMMAND ----------
@@ -306,7 +306,7 @@ finally:
 
 # MAGIC %md
 # MAGIC ## 7. CAMEO event-code join
-# MAGIC The lookups are files in the repo's `lookups/` folder (shared with Member 3; see its README for sources and checksums).
+# MAGIC The lookups are files in the repo's `lookups/` folder (shared with Neel Patel; see its README for sources and checksums).
 # MAGIC `gc.read_lookup_tsv()` reads one with plain Python and `spark.createDataFrame` (serverless has no `spark.read` access to
 # MAGIC workspace files). Codes stay STRING, because `01` and `010` are different codes. The lookup is a few KB, so it is broadcast.
 
@@ -322,14 +322,14 @@ display(ec.groupBy("EventCode").agg(F.count(F.lit(1)).alias("events"))
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC ## 8. Contract check with Member 3's code
-# MAGIC Runs Member 3's own functions (`dyad_common.py`) on this table, the same calls `03_dyad_tone_index` makes:
+# MAGIC ## 8. Contract check with Neel Patel's code
+# MAGIC Runs Neel Patel's own functions (`dyad_common.py`) on this table, the same calls `03_dyad_tone_index` makes:
 # MAGIC 1. `resolve_events_source(..., "member2_clean", ...)` must find every column it needs, with the event codes as strings;
-# MAGIC 2. `flag_events` must mark **every** row of `events_clean` as `eligible` (nothing left for Member 3's rules to remove);
-# MAGIC 3. Member 3's fallback over `events_bronze` must keep exactly the same `GLOBALEVENTID`s as this table.
+# MAGIC 2. `flag_events` must mark **every** row of `events_clean` as `eligible` (nothing left for Neel Patel's rules to remove);
+# MAGIC 3. Neel Patel's fallback over `events_bronze` must keep exactly the same `GLOBALEVENTID`s as this table.
 # MAGIC
 # MAGIC If `dyad_common.py` is not in this checkout yet, the check is skipped. A failed check prints a warning instead of stopping
-# MAGIC Run All; it means the two cleaning steps have drifted apart and Member 2 and Member 3 need to talk.
+# MAGIC Run All; it means the two cleaning steps have drifted apart and Dhairya Patel and Neel Patel need to talk.
 
 # COMMAND ----------
 
@@ -339,7 +339,7 @@ except ImportError:
     dc = None
 
 if dc is None:
-    print("dyad_common.py (Member 3) is not in this checkout yet: contract check skipped.")
+    print("dyad_common.py (Neel Patel) is not in this checkout yet: contract check skipped.")
 else:
     m3_lk = dc.load_lookups()
     src = dc.resolve_events_source(spark, "member2_clean", EVENTS_CLEAN, EVENTS_BRONZE, RANGE_START, RANGE_END)
@@ -351,16 +351,17 @@ else:
                 .where("reason = 'eligible'").select(F.col("event_id").alias("id")))
     my_ids = ec.select(F.col("GLOBALEVENTID").alias("id"))
     only_m3, only_m2 = m3_ids.subtract(my_ids).count(), my_ids.subtract(m3_ids).count()
-    print(f"Member 3's rules on events_clean: {reasons}")
-    print(f"IDs kept by Member 3's fallback but not here: {only_m3:,}; kept here but not by the fallback: {only_m2:,}")
+    print(f"Neel Patel's rules on events_clean: {reasons}")
+    print(f"IDs kept by Neel Patel's fallback but not here: {only_m3:,}; "
+          f"kept here but not by the fallback: {only_m2:,}")
     ok = not src["warnings"] and set(reasons) <= {"eligible"} and only_m3 == 0 and only_m2 == 0
-    print("CONTRACT CHECK PASSED: Member 3's notebooks get the same events from events_clean as from their fallback"
+    print("CONTRACT CHECK PASSED: Neel Patel's notebooks get the same events from events_clean as from their fallback"
           if ok else "!" * 100 + "\nWARNING: CONTRACT CHECK FAILED, the two cleaning steps differ (details above)\n" + "!" * 100)
 
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC ## 9. Member 2's local Hadoop output (captured, not executed here)
+# MAGIC ## 9. Dhairya Patel's local Hadoop output (captured, not executed here)
 # MAGIC The Pig conflict filter, the MapReduce events-per-country-per-day job and the MapReduce-vs-Spark benchmark run on the local
 # MAGIC Docker cluster (`hadoop/pig/`, `hadoop/summary/`). This cell only displays the files those runs saved under `hadoop/output/`.
 

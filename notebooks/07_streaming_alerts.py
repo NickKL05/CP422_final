@@ -1,6 +1,6 @@
 # Databricks notebook source
 # MAGIC %md
-# MAGIC # 07 · Streaming tone alerts (Andrew Lin's task)
+# MAGIC # 07 · Streaming tone alerts (Andrew Lin)
 # MAGIC
 # MAGIC AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this notebook (replay design, tick loop, checks, charts). Reviewed and tested by Andrew Lin.
 # MAGIC
@@ -11,7 +11,7 @@
 # MAGIC ```
 # MAGIC GDELT 2.0 (15-min ZIPs) --download--> staging/ --copy one tick--> landing/ --readStream--> foreachBatch
 # MAGIC                                                                                          |
-# MAGIC   1 Member 2's cleaning  ->  2 Member 3's dyad rules  ->  3 MERGE stream_events (insert-only, on event_id)
+# MAGIC   1 Dhairya Patel's cleaning  ->  2 Neel Patel's dyad rules  ->  3 MERGE stream_events (insert-only, on event_id)
 # MAGIC   4 recompute touched dyad-days + 7-day rolling tone  ->  MERGE stream_dyad_index (key dyad#yyyyMMdd)
 # MAGIC   5 alert rule on today's tone vs the dyad's own baseline  ->  MERGE stream_alerts
 # MAGIC   6 one row per micro-batch  ->  MERGE stream_batches
@@ -23,8 +23,8 @@
 # MAGIC hasn't seen. First the stream catches up on a **backlog** of several days, one day per micro-batch through
 # MAGIC `maxFilesPerTrigger`, which builds each dyad's baseline. Then it runs **live ticks** of 2 hours of files each.
 # MAGIC
-# MAGIC **Reuse, not copies.** The cleaning is Member 2's (`gdelt_common`). The dyad key, sub-state remap, recency filter,
-# MAGIC dyad-day sums and the rolling 7-day mentions-weighted tone are Member 3's (`dyad_common`), so the streamed index
+# MAGIC **Reuse, not copies.** The cleaning is Dhairya Patel's (`gdelt_common`). The dyad key, sub-state remap, recency filter,
+# MAGIC dyad-day sums and the rolling 7-day mentions-weighted tone are Neel Patel's (`dyad_common`), so the streamed index
 # MAGIC has exactly notebook 03's definition and key, and the same key as the HBase table on the local cluster.
 # MAGIC The pipeline itself is in `stream_common.py`, which `tests/test_stream_local.py` runs on a local Spark with Delta.
 # MAGIC
@@ -105,10 +105,10 @@ print(f"SAMPLE_MODE={SAMPLE_MODE}  replay {REPLAY_START} .. {REPLAY_END} UTC  ba
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC ## 1 · Recency window N from Member 3
+# MAGIC ## 1 · Recency window N from Neel Patel
 # MAGIC
 # MAGIC The stream keeps only reports with `0 <= DATEADDED - SQLDATE <= N`, the same rule as the batch index. N comes
-# MAGIC from Member 3's run parameters in this workspace, so the streamed index matches notebook 03's definition.
+# MAGIC from Neel Patel's run parameters in this workspace, so the streamed index matches notebook 03's definition.
 
 # COMMAND ----------
 
@@ -119,7 +119,7 @@ if spark.catalog.tableExists(T_M3_PARAMS):
     n_source = f"from {T_M3_PARAMS}"
 else:
     RECENCY_DAYS = sc.DEFAULT_RECENCY_DAYS
-    n_source = f"DEFAULT: {T_M3_PARAMS} does not exist (run 03_dyad_tone_index first to use Member 3's N)"
+    n_source = f"DEFAULT: {T_M3_PARAMS} does not exist (run 03_dyad_tone_index first to use Neel Patel's N)"
 print(f"recency window N = {RECENCY_DAYS} days ({n_source})")
 
 # COMMAND ----------
@@ -228,7 +228,7 @@ print(f"replay finished in {time.time() - replay_t0:.0f}s")
 # MAGIC the same batches, from `query.recentProgress`. The checks below must all be 0:
 # MAGIC - no `event_id` twice;
 # MAGIC - every index row equals a fresh recomputation from the events table;
-# MAGIC - every rolling value equals a fresh run of Member 3's rolling SQL over the whole index;
+# MAGIC - every rolling value equals a fresh run of Neel Patel's rolling SQL over the whole index;
 # MAGIC - every alert points at an index row.
 
 # COMMAND ----------

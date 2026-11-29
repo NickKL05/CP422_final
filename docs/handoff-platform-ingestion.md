@@ -1,8 +1,8 @@
-# Handoff: platform and ingestion (Member 1, Nick)
+# Handoff: platform and ingestion (Nick Kunde-Lenny)
 
 Last updated: 2026-11-22. Repo: https://github.com/NickKL05/CP422_final (branch `main`)
 
-<!-- AI citation: drafted with Claude Code (Claude Opus 5.5, Anthropic) as an internal team note.
+<!-- AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this internal team note.
      This is not report text and must not be copied into the report. -->
 
 The local Hadoop cluster and the Databricks load are both working, and their row counts match. This note covers
@@ -12,7 +12,7 @@ what you can build on, how to use it, and the gotchas that affect your parts.
 
 - **Table:** `workspace.gdelt.events_bronze`, 37,225,966 rows, Nov 2025 – Oct 2026, all 365 daily files, 1.76 GiB Delta.
 - **Partition columns are `file_year` and `file_month`, not `year` and `month`.**
-- **Every column is a STRING.** Typing and cleaning are Member 2's step.
+- **Every column is a STRING.** Typing and cleaning are Dhairya Patel's step.
 - **Every notebook must start with the `sample_mode` widget cell and then `%run ./00_config`** (details below).
 - **`SQLDATE` goes back about 10 years** in every month. Filter or group by event date carefully (details below).
 - Local Hadoop cluster (HDFS, YARN, HBase, Pig, Spark) runs on **Nick's PC**. Book time with him.
@@ -108,7 +108,7 @@ After that you have the following variables:
    ```
 3. **Everything is a string**, including `AvgTone`, `GoldsteinScale`, `NumMentions`, `QuadClass` and the lat/long
    columns. Cast them before doing any maths.
-4. **The 15-minute update files (GDELT 2.0) are NOT loaded.** They have 61 columns, not 58, so they need their own schema (Member 2) and their own landing folder (Member 5).
+4. **The 15-minute update files (GDELT 2.0) are NOT loaded.** They have 61 columns, not 58, so they need their own schema (Dhairya Patel) and their own landing folder (Andrew Lin).
 5. **Partition pruning works on `file_year` and `file_month` only.** Filtering on `SQLDATE` still scans every partition,
    although Delta file statistics help.
 
@@ -142,20 +142,20 @@ Anything under `hadoop/` in the repo appears at `/opt/cp422` inside `namenode` a
 
 ## Notes for each member
 
-**Member 2 (Pig, MR summary, schemas, cleaning)**
+**Dhairya Patel (Pig, MR summary, schemas, cleaning)**
 - Pig: `docker exec -it namenode pig -x mapreduce /opt/cp422/<your script>.pig`. Pig 0.17 on Hadoop 3 hasn't been tested yet, so try it early.
 - Input for cleaning is `events_bronze`, all strings. Your typed schema and cleaning rules produce the next table.
 - Candidate cleaning rule: event-date recency (gotcha 2).
 - The MR vs Spark benchmark has to run on the same machine and sample, which means Nick's PC.
 
-**Member 3 (dyads, rolling windows, network)**
+**Neel Patel (dyads, rolling windows, network)**
 - Group by `SQLDATE` for weekly windows and apply a recency filter (gotcha 2).
 - Cast `AvgTone` and `NumMentions` first (gotcha 3).
 
-**Member 4 (ML)**
+**Romin Gandhi (ML)**
 - The time-based split should use event dates. Keep in mind that a file from week *t* can contain events from much earlier weeks.
 
-**Member 5 (streaming, HBase, benchmarks)**
+**Andrew Lin (streaming, HBase, benchmarks)**
 - HBase works from the shell: `docker exec -it hbase hbase shell` (create/put/get tested). The Thrift server runs on
   `localhost:9090` for Python clients such as happybase, but **no client has connected through it yet**, so test that early.
 - Spark on YARN: `docker exec -it namenode spark-submit --num-executors N --executor-cores C job.py`. The Spark jars are
@@ -166,9 +166,9 @@ Anything under `hadoop/` in the repo appears at `/opt/cp422` inside `namenode` a
 
 ## Dates (from the division-of-work doc)
 
-- **Nov 26:** code freeze for new features; first drafts of report sections due (Members 1–4)
+- **Nov 26:** code freeze for new features; first drafts of report sections due (Nick Kunde-Lenny, Dhairya Patel, Neel Patel and Romin Gandhi)
 - **Nov 27:** last day for full-data runs; full-data notebook check
-- **Nov 28, 12 PM:** all code handed to Nick, after the clean sample-mode Run All and Member 2's AI-citation audit
+- **Nov 28, 12 PM:** all code handed to Nick, after the clean sample-mode Run All and Dhairya Patel's AI-citation audit
 - **Nov 29, 6 PM:** code submitted
 
 Questions: message Nick in the group chat.

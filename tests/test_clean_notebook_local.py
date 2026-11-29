@@ -16,8 +16,8 @@ How it works:
       2026-09: outside the sample range (kept in sample mode), inside the full range (replaced in
                full mode, and there is no September bronze data, so it must disappear).
     The second run must give the same events_clean / clean_audit rows for the processed months.
-  * Section 8 runs Member 3's dyad_common.py against events_clean if it can be imported. To include it,
-    put Member 3's notebooks folder on PYTHONPATH (e.g. -e PYTHONPATH=/m3/notebooks); otherwise it is skipped.
+  * Section 8 runs Neel Patel's dyad_common.py against events_clean if it can be imported. To include it,
+    put Neel Patel's notebooks folder on PYTHONPATH (e.g. -e PYTHONPATH=/m3/notebooks); otherwise it is skipped.
     The test fails if that section prints "CONTRACT CHECK FAILED".
   * The GDELT 2.0 demo cell downloads one 15-minute file from data.gdeltproject.org. Without network
     it prints "GDELT 2.0 demo skipped" and the notebook carries on, as on Databricks.
@@ -175,11 +175,11 @@ else:
 print(f"events_clean {len(clean1):,} rows for {pred}; audit {len(audit1)} rows")
 
 printed = "".join(OUTPUT)
-assert "CONTRACT CHECK FAILED" not in printed, "Member 3 contract check failed"
+assert "CONTRACT CHECK FAILED" not in printed, "Neel Patel contract check failed"
 contract = ("passed" if "CONTRACT CHECK PASSED" in printed else
             "skipped (dyad_common.py not importable)" if "contract check skipped" in printed else "NOT RUN")
 assert contract != "NOT RUN", "the contract-check cell printed neither a pass nor a skip"
-print(f"Member 3 contract check: {contract}")
+print(f"Neel Patel contract check: {contract}")
 
 spark.stop()
 shutil.rmtree(WORK, ignore_errors=True)

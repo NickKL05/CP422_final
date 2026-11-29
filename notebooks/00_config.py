@@ -1,6 +1,6 @@
 # Databricks notebook source
 # MAGIC %md
-# MAGIC # 00 · Shared configuration
+# MAGIC # 00 · Shared configuration (Nick Kunde-Lenny)
 # MAGIC Every other notebook starts with two cells: one that declares the `sample_mode` widget, then `%run ./00_config`
 # MAGIC (copy the first two code cells of `01_load_gdelt`). This notebook holds the names, date ranges and the `SAMPLE_MODE` flag,
 # MAGIC so that Run All on fresh compute only touches the small sample.
@@ -42,7 +42,7 @@ VOLUME_ROOT = f"/Volumes/{CATALOG}/{SCHEMA}/{VOLUME}"
 
 # Tables
 EVENTS_BRONZE = f"{CATALOG}.{SCHEMA}.events_bronze"   # raw GDELT rows as strings, partitioned by file_year/file_month (Nick Kunde-Lenny)
-EVENTS_CLEAN = f"{CATALOG}.{SCHEMA}.events_clean"     # typed and cleaned events from the cleaning step (Member 2)
+EVENTS_CLEAN = f"{CATALOG}.{SCHEMA}.events_clean"     # typed and cleaned events from the cleaning step (Dhairya Patel)
 LOAD_LOG = f"{CATALOG}.{SCHEMA}.load_log"             # one row per loaded month: files, rows, seconds (Nick Kunde-Lenny)
 
 # Date ranges (GDELT file dates = DATEADDED)

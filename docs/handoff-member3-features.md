@@ -1,16 +1,16 @@
-# Handoff: dyad features and daily index (Member 3)
+# Handoff: dyad features and daily index (Neel Patel)
 
 This is the data contract for the tables built by `notebooks/03_dyad_tone_index`: what each table contains, how it
-is keyed, and the rules that keep the model honest. Member 4 uses the **weekly feature table**, Member 5 uses the
+is keyed, and the rules that keep the model honest. Romin Gandhi uses the **weekly feature table**, Andrew Lin uses the
 **daily rolling index** for HBase. Notebooks `04_actor_network` and `05_skew_salting_ab` produce report material only.
 
 Values marked `[TBD: ...]` are filled in after the full-data run on Databricks (by end of Nov 27).
 
 ## TL;DR
 
-- **Weekly features (Member 4):** `workspace.gdelt.dyad_weekly_features_full`. Also exported as
+- **Weekly features (Romin Gandhi):** `workspace.gdelt.dyad_weekly_features_full`. Also exported as
   `dyad_weekly_features_full.csv` (see "Getting the files", below), because each of us has a separate workspace.
-- **Daily index (Member 5):** `workspace.gdelt.dyad_daily_index_sample` (the same October 2026 month as the local
+- **Daily index (Andrew Lin):** `workspace.gdelt.dyad_daily_index_sample` (the same October 2026 month as the local
   cluster). Exported as `dyad_daily_index_sample.csv`.
 - **One row = one undirected pair of states (a dyad) per Monday-to-Sunday week, or per day.**
 - **Row key:** `dyad#yyyyMMdd`, e.g. `CHN_USA#20261005`. The two CAMEO codes are sorted alphabetically and joined
@@ -26,8 +26,8 @@ files from Nov 2025 to Oct 2026). A sample-mode Run All therefore never overwrit
 
 | Table | Grain | For |
 | --- | --- | --- |
-| `dyad_weekly_features_{sample,full}` | dyad × complete week (dense: every selected dyad has every week) | Member 4 |
-| `dyad_daily_index_{sample,full}` | dyad × day with at least one event | Member 5 |
+| `dyad_weekly_features_{sample,full}` | dyad × complete week (dense: every selected dyad has every week) | Romin Gandhi |
+| `dyad_daily_index_{sample,full}` | dyad × day with at least one event | Andrew Lin |
 | `m3_dyad_events_*` | one clean event (both actors states, recency-filtered, on a complete day) | notebooks 04 and 05 |
 | `m3_dyad_day_*` | dyad × day sums (the intermediate that both outputs are built from) | internal |
 | `m3_run_params_*` | one row: N, date ranges, week range, events source, partition settings | everyone, and the report |
@@ -44,7 +44,7 @@ The notebook writes the exports to the Unity Catalog volume of whoever runs it:
 /Volumes/workspace/gdelt/raw/exports/member3/dyad_daily_index_sample.csv      (sample mode only)
 ```
 
-Download them from **Catalog → workspace → gdelt → raw → exports/member3**. Member 3 will share the full-data CSV in
+Download them from **Catalog → workspace → gdelt → raw → exports/member3**. Neel Patel will share the full-data CSV in
 the group drive by `[TBD: date and time on Nov 27]`. To load it in your own workspace, upload it to a volume and
 read it with `spark.read.option("header", True).option("inferSchema", True).csv(path)`. Then check the types
 against the schema below; dates arrive as `yyyy-MM-dd` strings.
@@ -56,7 +56,7 @@ against the schema below; dates arrive as `yyyy-MM-dd` strings.
   network (notebook 04).
 - **States.** CAMEO country codes from `lookups/CAMEO.country.txt`, minus 25 region codes (`EUR`, `MEA`, ...). The
   sub-state codes `WSB` and `GZS` are mapped to `PSE`, and `BAG` to `IRQ`, before anything else; this cleaning rule
-  is shared with Member 2. Events within one state (`USA`–`USA`) are not dyads and are dropped.
+  is shared with Dhairya Patel. Events within one state (`USA`–`USA`) are not dyads and are dropped.
 - **Cleaning.** Duplicate `GLOBALEVENTID` rows are dropped (the earliest report is kept), as are rows with a missing
   actor country, an unknown code, or a missing tone, `QuadClass` or `NumMentions` (or `NumMentions` below 1). Numbers
   are parsed with `try_cast`, so a malformed value removes a row instead of failing the run. Rows removed per rule
@@ -74,11 +74,11 @@ against the schema below; dates arrive as `yyyy-MM-dd` strings.
 - **Tone weighting.** `tone_wmean = Σ(AvgTone × NumMentions) / Σ NumMentions` over all events in the window, a ratio
   of sums rather than an average of daily averages.
 
-## Weekly feature table (Member 4)
+## Weekly feature table (Romin Gandhi)
 
 **Which dyads.** A dyad is included if it averages at least 5 events per week over the **first half** of the weeks:
 `[TBD: selected_dyads]` dyads in the full run. Only the first half is used, so that the test period never decides
-which dyads are in the data. **Member 4's training period must therefore cover at least the first half of the weeks**
+which dyads are in the data. **Romin Gandhi's training period must therefore cover at least the first half of the weeks**
 (`[TBD: first_week]` to `[TBD: last selection week]`).
 
 **Dense calendar.** Every selected dyad has a row for every complete week. In a week with no events, the counts are 0
@@ -124,7 +124,7 @@ last week that had events".
 6. **A week's features are final N days after `week_end`,** once late reports have arrived. A week's features can
    only be known at `week_end + N`, so a real-time system would predict week *t + 1* N days into it. This matters
    for the write-up, not for the offline split.
-7. **The "sharp rise" label is Member 4's definition.** The table supplies what a definition needs:
+7. **The "sharp rise" label is Romin Gandhi's definition.** The table supplies what a definition needs:
    - next week's count and share (`label_` columns)
    - this week's level
    - the dyad's own trailing mean and std
@@ -134,7 +134,7 @@ last week that had events".
 8. **Don't add the actor-network centrality as a feature.** It is computed over the whole period, which would leak
    later weeks into earlier rows.
 
-## Daily rolling index (Member 5, HBase)
+## Daily rolling index (Andrew Lin, HBase)
 
 One row per dyad per day that had at least one event. Only days whose full 7-day window lies inside the complete days
 are included (from `first_full_window_day`). Days without events have no row. The rolling columns still cover
@@ -161,14 +161,14 @@ are included (from `first_full_window_day`). Days without events have no row. Th
 - The dyad codes use `_` and the date is joined with `#`, so neither separator can appear inside the other part.
 - If writes ever hot-spot on one region, a hash prefix on the key is the HBase version of the salting in notebook 05.
   At the sample's size this shouldn't be needed.
-- Suggested layout (Member 5's call): one column family (for example `d`), one qualifier per column above.
+- Suggested layout (Andrew Lin's call): one column family (for example `d`), one qualifier per column above.
 
 The sample CSV has `[TBD: daily rows in sample run]` rows. The daily table for the full year is written on Databricks
 but not exported, because the local HBase only holds the October sample.
 
 ## Agreements
 
-### Settled with Member 2 (checked against Member 2's branch, `02_clean_events`)
+### Settled with Dhairya Patel (checked against Dhairya Patel's branch, `02_clean_events`)
 
 | Topic | Agreed |
 | --- | --- |
@@ -178,17 +178,17 @@ but not exported, because the local HBase only holds the October sample.
 | Duplicates | Both keep the earliest report: smallest `DATEADDED`, then most `NumMentions`, then smallest `source_file` and `SOURCEURL`, then a hash of the row as a last resort |
 | Recency | Not applied in `02_clean_events`. 03 applies `0 <= DATEADDED - SQLDATE <= N` and chooses N from the clean rows |
 | Coverage | 03 uses `events_clean` only if it holds every file month that `events_bronze` has for the run. Otherwise `auto` falls back to `events_bronze`, and the banner names the missing months |
-| Cleaning funnel for the report | When 03 reads `events_clean`, its own funnel shows the input as already clean. The rows removed per rule come from Member 2's `clean_audit` table |
+| Cleaning funnel for the report | When 03 reads `events_clean`, its own funnel shows the input as already clean. The rows removed per rule come from Dhairya Patel's `clean_audit` table |
 | Run order | 01 → 02 → 03 → 04 → 05, with 02 run in full mode before 03 runs in full mode in the workspace that produces the full results |
 
 ### Still open
 
 | With | Question | Default if no answer |
 | --- | --- | --- |
-| Member 2 | A sample-mode re-run of 02 after a full run de-duplicates October on its own, so an event first reported in September can reappear in October. Can 02 also drop IDs already kept in other months, or document that the full run comes last? | 03 de-duplicates again over its whole range, so 03's results are unaffected |
-| Member 2 | Can 02's contract check (which re-runs 03's fallback and compares IDs) run in sample mode only, to save Free Edition quota on full runs? | It runs in both modes |
-| Member 4 | Your "sharp rise" definition and train/test cutoff (training must cover at least the first half of the weeks) | The table supplies the inputs; the label stays yours |
-| Member 4 | Is CSV in the group drive OK, or do you want Parquet? | CSV |
-| Member 5 | Is `dyad#yyyyMMdd` with `CHN_USA`-style dyads the key you want? | As above |
+| Dhairya Patel | A sample-mode re-run of 02 after a full run de-duplicates October on its own, so an event first reported in September can reappear in October. Can 02 also drop IDs already kept in other months, or document that the full run comes last? | 03 de-duplicates again over its whole range, so 03's results are unaffected |
+| Dhairya Patel | Can 02's contract check (which re-runs 03's fallback and compares IDs) run in sample mode only, to save Free Edition quota on full runs? | It runs in both modes |
+| Romin Gandhi | Your "sharp rise" definition and train/test cutoff (training must cover at least the first half of the weeks) | The table supplies the inputs; the label stays yours |
+| Romin Gandhi | Is CSV in the group drive OK, or do you want Parquet? | CSV |
+| Andrew Lin | Is `dyad#yyyyMMdd` with `CHN_USA`-style dyads the key you want? | As above |
 
-Questions: message Member 3 in the group chat.
+Questions: message Neel Patel in the group chat.

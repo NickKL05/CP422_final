@@ -1,4 +1,4 @@
-"""Charts for Andrew Lin's tasks (streaming, serving, benchmarks, scaling, maps).
+"""Charts for streaming, serving, benchmarks, scaling and maps (Andrew Lin).
 
 Every chart is a function that takes plain rows (a pandas DataFrame or a list of dicts) and returns a matplotlib
 Figure. Notebooks 07, 08 and 09 call them, and tools/make_perf_charts.py renders the cluster results (CSVs in
@@ -318,7 +318,7 @@ def lookup_latency_chart(rows):
 
 
 def mr_vs_spark_chart(rows):
-    """Member 2's MR-vs-Spark benchmark: every run as a dot and the median as a bar, per engine."""
+    """Dhairya Patel's MR-vs-Spark benchmark: every run as a dot and the median as a bar, per engine."""
     rows = _rows(rows)
     engines = ["mapreduce", "spark"]
     fig, axes = _figure(1, 1, w=6.5, h=2.8)

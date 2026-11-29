@@ -1,8 +1,8 @@
-# CAMEO lookup tables (Member 3)
+# CAMEO lookup tables (Neel Patel)
 
 Small reference tables used by `notebooks/03_dyad_tone_index` and `notebooks/04_actor_network`. They are
 broadcast-joined to the GDELT events, so they live in the repo rather than in a table in one member's workspace.
-That way the notebooks run the same way in every member's Databricks account, including Member 1's final Run All.
+That way the notebooks run the same way in every member's Databricks account, including Nick Kunde-Lenny's final Run All.
 
 ## Files
 
@@ -10,8 +10,8 @@ That way the notebooks run the same way in every member's Databricks account, in
 | --- | --- | ---: | --- |
 | `CAMEO.country.txt` | GDELT official lookup | 261 codes | Deciding which `Actor1CountryCode` / `Actor2CountryCode` values are real countries, and labelling them |
 | `CAMEO.eventcodes.txt` | GDELT official lookup | 310 codes | Labelling `EventCode` / `EventRootCode` in readable output (e.g. the top conflict event types per dyad) |
-| `cameo_code_remap.txt` | Written by Member 3 (cleaning rule shared with Member 2) | 3 codes | Sub-state codes rewritten to their state: `WSB` and `GZS` to `PSE`, `BAG` to `IRQ` |
-| `cameo_nonstate_codes.txt` | Written by Member 3 | 25 codes | Region codes in `CAMEO.country.txt` that are **not** states, so they are excluded from dyads |
+| `cameo_code_remap.txt` | Written by Neel Patel (cleaning rule shared with Dhairya Patel) | 3 codes | Sub-state codes rewritten to their state: `WSB` and `GZS` to `PSE`, `BAG` to `IRQ` |
+| `cameo_nonstate_codes.txt` | Written by Neel Patel | 25 codes | Region codes in `CAMEO.country.txt` that are **not** states, so they are excluded from dyads |
 
 After the remap and the exclusions, **233 codes** count as states.
 
@@ -35,7 +35,7 @@ because neither is used as a join key: `REU` is spelled "Runion" and code `044` 
 
 - **Event codes are strings.** `010` ("Make statement") and `10` are different codes, and `0211` has a meaningful
   leading zero. Never cast `EventCode`, `EventBaseCode` or `EventRootCode` to a number.
-- **Sub-state codes are mapped to their state (cleaning rule shared with Member 2).** The first three rows of
+- **Sub-state codes are mapped to their state (cleaning rule shared with Dhairya Patel).** The first three rows of
   `CAMEO.country.txt` are not countries: `WSB` (West Bank) and `GZS` (Gaza Strip) are parts of the Palestinian
   territory, and `BAG` is Baghdad. Excluding them would shrink the Israel–Palestine and Iraq dyads, so they are
   rewritten to `PSE`, `PSE` and `IRQ` before any other dyad rule runs. The remap happens **before** the same-country

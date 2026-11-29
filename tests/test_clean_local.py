@@ -3,8 +3,8 @@
 Checks:
   (a) synthetic rows that each break exactly one rule (plus clean rows): the tagged rule, the clean
       output, the kept duplicate, the coordinates set to NULL and the audit counts are exactly as expected,
-      and ANSI mode never raises on bad values. The rules are Member 3's (dyad_common.flag_events), with the
-      CAMEO lookups from lookups/; tests/test_clean_member3_compat.py runs Member 3's code itself;
+      and ANSI mode never raises on bad values. The rules are Neel Patel's (dyad_common.flag_events), with the
+      CAMEO lookups from lookups/; tests/test_clean_member3_compat.py runs Neel Patel's code itself;
   (b) the real 2-day GDELT 1.0 sample (2026-10-01, 2026-10-02) through read_daily_csvs -> to_typed ->
       cleaning: rows_in == clean + sum(dropped), no duplicate IDs, every actor a state, no same-country
       pair after the remap, no invalid measure or coordinate pair in the clean rows; prints the per-rule counts;
@@ -73,8 +73,8 @@ synthetic = [
     row(" 2 ", None, ActionGeo_Lat=None, ActionGeo_Long=None),              # ID is trimmed; missing coordinates kept
     row("3", None, ActionGeo_Lat="", ActionGeo_Long=" "),
     row("4", None, SQLDATE="20160101"),                                     # 10 years old: NOT dropped (no recency rule)
-    row("5", None, SQLDATE="20261013"),                                     # after DATEADDED: kept (Member 3 filters lags)
-    row("abc", None),                                                       # IDs are strings, like Member 3's fallback
+    row("5", None, SQLDATE="20261013"),                                     # after DATEADDED: kept (Neel Patel filters lags)
+    row("abc", None),                                                       # IDs are strings, like Neel Patel's fallback
     row("6", None, Actor1CountryCode="WSB", Actor2CountryCode="ISR"),       # WSB stays WSB in the table, a PSE-ISR dyad
     row("7", None, Actor1CountryCode="usa ", Actor2CountryCode=" chn"),    # codes are upper-cased and trimmed
     # invalid coordinates: the row is KEPT, the pair becomes NULL
@@ -273,7 +273,7 @@ assert v2_audit[0].rows_in == v2_audit[0].rows_clean + sum(r.rows_affected for r
 print("    v2 rules:", {r.rule: r.rows_affected for r in sorted(v2_audit, key=lambda r: r.rule_order)},
       f"clean {v2_audit[0].rows_clean:,}")
 
-# Streaming: the same schema/options/v2_to_shared pieces work on spark.readStream (Member 5).
+# Streaming: the same schema/options/v2_to_shared pieces work on spark.readStream (Andrew Lin).
 ckpt = tempfile.mkdtemp(prefix="cp422_ckpt_")
 try:
     stream = gc.v2_to_shared(spark.readStream.options(**gc.V2_CSV_OPTIONS).schema(gc.v2_raw_schema()).csv(v2_path))

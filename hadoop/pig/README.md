@@ -1,4 +1,4 @@
-# Pig conflict filter (Member 2)
+# Pig conflict filter (Dhairya Patel)
 
 `conflict_filter.pig` keeps the **conflict events between two different countries** and attaches a
 latitude/longitude to both actor countries:

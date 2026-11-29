@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Serving layer end to end (Andrew Lin's task). Run INSIDE the namenode container, with the
+# Serving layer end to end (Andrew Lin). Run INSIDE the namenode container, with the
 # cluster and HBase up and nothing else running:
 #   docker exec namenode bash /opt/cp422/serving/run_serving.sh
 #
-#   1. build_and_load.py (Spark on YARN): Member 3's daily dyad tone index from the October files in HDFS, then
+#   1. build_and_load.py (Spark on YARN): Neel Patel's daily dyad tone index from the October files in HDFS, then
 #      Parquet in HDFS, the HBase table dyad_tone (key dyad#yyyyMMdd), the load checks and Spark's lookup times
 #   2. hbase_lookup_bench.py: HBase lookup times over Thrift (gets, multi-gets, range and prefix scans)
 #   3. dyad_curve.py CHN_USA: one curve read back, as a client would

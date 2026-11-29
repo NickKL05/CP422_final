@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Lookup-time benchmark for the dyad tone index in HBase (Andrew Lin's task).
+"""Lookup-time benchmark for the dyad tone index in HBase (Andrew Lin).
 
     docker exec namenode python3 /opt/cp422/serving/hbase_lookup_bench.py [--gets 2000]
 

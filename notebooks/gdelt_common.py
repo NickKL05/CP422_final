@@ -46,7 +46,7 @@ GDELT_CSV_OPTIONS = {"sep": "\t", "header": "false", "quote": "", "escape": "", 
 
 def raw_string_schema():
     """Bronze schema: every GDELT column kept as STRING, exactly as published.
-    Typing and cleaning happen in the cleaning step (Member 2), so a bad value never drops a row here."""
+    Typing and cleaning happen in the cleaning step (Dhairya Patel), so a bad value never drops a row here."""
     from pyspark.sql.types import StructType, StructField, StringType
     return StructType([StructField(c, StringType(), True) for c in GDELT_V1_COLUMNS])
 
@@ -157,7 +157,7 @@ def read_daily_csvs(spark, path):
 
 
 # =================================================================================================
-# Member 2: GDELT 2.0 schema, typed schema and cleaning rules
+# Dhairya Patel: GDELT 2.0 schema, typed schema and cleaning rules
 # Pure DataFrame functions (no dbutils, no RDDs, no cache), so the same code runs on Databricks
 # serverless (ANSI mode on) and in tests/test_clean_local.py.
 # =================================================================================================
@@ -191,7 +191,7 @@ assert len(SHARED_COLUMNS) == 58 and set(GDELT_V2_COLUMNS) - set(SHARED_COLUMNS)
     "Actor1Geo_ADM2Code", "Actor2Geo_ADM2Code", "ActionGeo_ADM2Code"}
 
 # Same parsing rules as the daily files (tab-separated, no header, quoting off). Exposed on its own so
-# Member 5's streaming job can use it: spark.readStream.options(**V2_CSV_OPTIONS).schema(v2_raw_schema())
+# Andrew Lin's streaming job can use it: spark.readStream.options(**V2_CSV_OPTIONS).schema(v2_raw_schema())
 V2_CSV_OPTIONS = dict(GDELT_CSV_OPTIONS)
 
 
@@ -258,7 +258,7 @@ def read_15min_csvs(spark, path):
 
 
 # --- Typed schema (silver) ----------------------------------------------------------------------
-# Contract with Member 3 (notebooks/dyad_common.py on the member3 branch): events_clean keeps the ORIGINAL
+# Contract with Neel Patel (notebooks/dyad_common.py on the member3 branch): events_clean keeps the ORIGINAL
 # GDELT column names, because dyad_common.resolve_events_source() looks them up by name, and it uses the
 # same types as dyad_common.typed_events(): GLOBALEVENTID and every CAMEO code are STRING (UPPER(TRIM()),
 # '' -> NULL), SQLDATE/DATEADDED are DATE, QuadClass/NumMentions/IsRootEvent are INT, GoldsteinScale/AvgTone
@@ -275,7 +275,7 @@ _TYPED_OVERRIDES = {
 }
 TYPED_COLUMN_TYPES = [(c, _TYPED_OVERRIDES.get(c, "STRING")) for c in GDELT_V1_COLUMNS]
 
-# Upper-cased as well as trimmed, exactly like dyad_common._code(), so Member 3's typing is a no-op on them.
+# Upper-cased as well as trimmed, exactly like dyad_common._code(), so Neel Patel's typing is a no-op on them.
 UPPER_CODE_COLUMNS = ("GLOBALEVENTID", "Actor1CountryCode", "Actor2CountryCode",
                       "EventCode", "EventBaseCode", "EventRootCode")
 
@@ -342,8 +342,8 @@ def to_typed(df):
     return df.select(*exprs, *extras, F.expr(" OR ".join(nulled)).alias(COORDS_NULLED_COL))
 
 
-# --- CAMEO lookups (repo folder lookups/, shared with Member 3) -----------------------------------
-# The same four files Member 3's dyad_common.load_lookups() reads, so both of us classify codes the same way:
+# --- CAMEO lookups (repo folder lookups/, shared with Neel Patel) -----------------------------------
+# The same four files Neel Patel's dyad_common.load_lookups() reads, so both of us classify codes the same way:
 # the official CAMEO country list, the 25 region codes that are not states, and the sub-state remap
 # (WSB and GZS -> PSE, BAG -> IRQ). See lookups/README.md for sources and checksums.
 CAMEO_LOOKUP_FILES = {"countries": "CAMEO.country.txt", "eventcodes": "CAMEO.eventcodes.txt",
@@ -388,8 +388,8 @@ def load_cameo_lookups(lookups_dir=None):
 
 
 # --- Cleaning rules -----------------------------------------------------------------------------
-# The same rules, in the same order and with the same names, as Member 3's fallback
-# (dyad_common.flag_events / REASONS), so Member 3's notebooks give identical results whether they read
+# The same rules, in the same order and with the same names, as Neel Patel's fallback
+# (dyad_common.flag_events / REASONS), so Neel Patel's notebooks give identical results whether they read
 # events_clean or clean events_bronze themselves. Each row is tagged with the FIRST rule it fails, so every
 # dropped row is counted exactly once and the audit adds up: rows_in = clean + sum(rows dropped).
 CLEANING_RULES = ["missing_event_id", "duplicate_event_id", "invalid_date", "missing_country", "region_code",
@@ -397,8 +397,8 @@ CLEANING_RULES = ["missing_event_id", "duplicate_event_id", "invalid_date", "mis
 COORDS_RULE = "invalid_coordinates"   # not a drop rule: the values are set to NULL and the row is kept
 DROP_RULE_COL = "drop_rule"           # NULL = clean row
 
-# Not applied here, on purpose (agreed with Member 3): the recency window 0 <= DATEADDED - SQLDATE <= N.
-# Member 3 chooses N from the lag distribution of exactly these clean rows, so events_clean must still
+# Not applied here, on purpose (agreed with Neel Patel): the recency window 0 <= DATEADDED - SQLDATE <= N.
+# Neel Patel chooses N from the lag distribution of exactly these clean rows, so events_clean must still
 # contain the old events. The lag is cheap to compute: datediff(DATEADDED, SQLDATE).
 
 
@@ -416,7 +416,7 @@ def tag_drop_rule(typed_df, lookups):
 
     1. missing_event_id    no GLOBALEVENTID.
     2. duplicate_event_id  a later copy of an ID already seen. The earliest report is kept (smallest
-                           DATEADDED, then most NumMentions, as in Member 3's fallback), then smallest
+                           DATEADDED, then most NumMentions, as in Neel Patel's fallback), then smallest
                            source_file, SOURCEURL and a row hash, so the choice is fully deterministic.
     3. invalid_date        SQLDATE or DATEADDED missing or not a real date.
     4. missing_country     Actor1CountryCode or Actor2CountryCode missing: no dyad.
@@ -425,7 +425,7 @@ def tag_drop_rule(typed_df, lookups):
     7. same_country        both actors are the same state AFTER the sub-state remap (WSB/GZS -> PSE,
                            BAG -> IRQ), so a WSB-PSE event is domestic.
     8. invalid_measure     AvgTone or QuadClass missing, or NumMentions missing or below 1.
-    Steps 4-7 compare the REMAPPED codes; the table itself keeps the original codes (Member 3 remaps again,
+    Steps 4-7 compare the REMAPPED codes; the table itself keeps the original codes (Neel Patel remaps again,
     which is idempotent)."""
     from pyspark.sql import functions as F
     from pyspark.sql.window import Window

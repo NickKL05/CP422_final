@@ -1,11 +1,11 @@
-# Handoff: streaming, serving, benchmarks and maps (Member 5, Andrew Lin)
+# Handoff: streaming, serving, benchmarks and maps (Andrew Lin)
 
 Last updated: 2026-11-29. Branch `member5`.
 
-<!-- AI citation: drafted with Claude Code (Claude Opus 5.5, Anthropic) as an internal team note.
+<!-- AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this internal team note.
      This is not report text and must not be copied into the report. -->
 
-Andrew Lin wrote, tested and checked the code for the Member 5 role card. The **written**
+Andrew Lin wrote, tested and checked the code for this role card. The **written**
 parts (Performance Analysis, References) are still open: see the end of this note. This note says what exists,
 where the results are and how to re-run everything. `docs/verification-checklist-member5.md` has the step-by-step
 checks.
@@ -29,15 +29,15 @@ notebook 03's `m3_run_params_*`, and 09 reads 03's `m3_dyad_events_*`. 08 needs 
 
 | Notebook | Tables | Files in `/Volumes/workspace/gdelt/raw/` |
 | --- | --- | --- |
-| 07 | `stream_events`, `stream_dyad_index` (key `row_key = dyad#yyyyMMdd`, same columns as Member 3's daily index), `stream_alerts`, `stream_batches` (one row per micro-batch), `stream_progress` (Spark's own metrics) | `stream/staging` (downloads, kept), `stream/landing_*`, `stream/checkpoints/*`, `exports/member5/stream_*.csv` |
+| 07 | `stream_events`, `stream_dyad_index` (key `row_key = dyad#yyyyMMdd`, same columns as Neel Patel's daily index), `stream_alerts`, `stream_batches` (one row per micro-batch), `stream_progress` (Spark's own metrics) | `stream/staging` (downloads, kept), `stream/landing_*`, `stream/checkpoints/*`, `exports/member5/stream_*.csv` |
 | 08 | `m5_bench_runs` (every timed run), `m5_bench_summary` (medians), `m5_bench_storage` (bytes per format) | `bench/` (deleted at the end unless `keep_bench_files=true`), `exports/member5/m5_bench_*.csv`, `exports/member5/charts/*.png` |
 | 09 | `m5_country_map` (one row per country) | `exports/member5/m5_country_map_*.csv`, `exports/member5/maps/*.html`, `exports/member5/charts/*_bubble_map_*.png` |
 
 **Streaming design, in one paragraph.** The 15-minute files are downloaded into `staging/`, and the notebook copies
 them into the watched `landing_*` folder one "tick" at a time: a backlog of whole days first, then 8 files (2 hours)
 per tick. Each run uses `trigger(availableNow=True)`, the only trigger Free Edition serverless allows. `foreachBatch`
-cleans the batch with Member 2's rules and Member 3's dyad rules. It then MERGEs new events by `event_id`,
-**recomputes** (not increments) the dyad-days the batch touched, re-runs Member 3's rolling 7-day SQL for the touched
+cleans the batch with Dhairya Patel's rules and Neel Patel's dyad rules. It then MERGEs new events by `event_id`,
+**recomputes** (not increments) the dyad-days the batch touched, re-runs Neel Patel's rolling 7-day SQL for the touched
 dyads, and MERGEs alerts keyed by dyad-day. Every write gives the same result if Spark replays a batch, which the local
 test checks.
 
@@ -51,7 +51,7 @@ and z ≤ −2, where z = drop / max(baseline std, 1.0).
 | --- | --- | --- |
 | HBase load + lookups | `bash /opt/cp422/serving/run_serving.sh` | `hadoop/output/serving/load_summary.txt`, `hbase_lookup_bench.log`, `dyad_curve_CHN_USA.txt`; CSVs `hbase_lookup_*.csv`, `spark_lookup_*.csv` |
 | Scaling study | `bash /opt/cp422/scaling/run_scaling.sh 3` | `hadoop/output/benchmark/scaling_runs.csv`, `scaling_summary.csv`, `scaling_summary.txt` |
-| MR vs Spark (Member 2's script) | `bash /opt/cp422/summary/bench_mr_vs_spark.sh 3` | `hadoop/output/benchmark/mr_vs_spark.csv`, `mr_vs_spark_summary.txt` |
+| MR vs Spark (Dhairya Patel's script) | `bash /opt/cp422/summary/bench_mr_vs_spark.sh 3` | `hadoop/output/benchmark/mr_vs_spark.csv`, `mr_vs_spark_summary.txt` |
 | Charts from the CSVs | `python tools/make_perf_charts.py` (on any machine with matplotlib) | `hadoop/output/benchmark/charts/` |
 
 HBase table `dyad_tone`: 30,368 rows (5,774 dyads, October 2026 sample, index days 2026-10-07 to 10-30), family `d`,
@@ -68,7 +68,7 @@ Measured values (medians; the files above have every run):
 | Spark on Parquet, the same `get_row` / month scan | p50 121 ms / 91 ms |
 | Strong scaling (all of October, 1.26 GB) | 28.6 s on 1 core; speedup 1.48 / 1.92 / 3.02 at 2 / 4 / 8 cores; Amdahl f = 0.298 |
 | Weak scaling (3 files and 1 shuffle partition per core) | efficiency 0.86 / 0.88 / 1.15 at 2 / 4 / 8 cores |
-| MapReduce vs Spark (Member 2's job, October, 3 runs each) | MR 46.3 s, Spark 20.9 s wall; outputs identical (9,484 rows) |
+| MapReduce vs Spark (Dhairya Patel's job, October, 3 runs each) | MR 46.3 s, Spark 20.9 s wall; outputs identical (9,484 rows) |
 
 `scaling_runs_v1_fixed8.*` is the first version of the scaling study, with 8 shuffle partitions in the weak runs too.
 That made weak-scaling efficiency go above 1, so the weak runs now use 1 shuffle partition per core. The files are
@@ -91,5 +91,5 @@ one that could not be held fixed (heap per core).
 - Notebooks 07, 08 and 09 have not run on Databricks yet (only locally, cell by cell). Run them in sample mode once.
 - The **Performance Analysis** and **References** sections (Andrew Lin's written parts) are not written. The results
   above are the inputs.
-- Member 4's model (`m4_escalation_model_*`) is not wired into the stream. Member 4's handoff says it suits a weekly
+- Romin Gandhi's model (`m4_escalation_model_*`) is not wired into the stream. Romin Gandhi's handoff says it suits a weekly
   batch job better than the 15-minute stream.

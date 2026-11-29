@@ -1,10 +1,10 @@
 # Databricks notebook source
 # MAGIC %md
-# MAGIC # 06 · Escalation prediction model (Member 4)
+# MAGIC # 06 · Escalation prediction model (Romin Gandhi)
 # MAGIC
 # MAGIC AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this notebook (label, time split, class weights, CrossValidator tuning, evaluation, model save, lead-lag, backtest, learning curve). Reviewed and tested by Romin Gandhi.
 # MAGIC
-# MAGIC **Research question:** does news tone lead conflict? Member 3's weekly table gives, for every active pair of states
+# MAGIC **Research question:** does news tone lead conflict? Neel Patel's weekly table gives, for every active pair of states
 # MAGIC (a *dyad*) and every complete week, the week's tone, conflict counts and the dyad's own recent history. This notebook
 # MAGIC asks: **from what is known at the end of week *t*, can we predict a sharp rise in the dyad's material conflict in
 # MAGIC week *t + 1*?** It then checks whether tone changes come before conflict changes (lead-lag), looks at the model around
@@ -12,12 +12,12 @@
 # MAGIC
 # MAGIC | Step | What happens | Output |
 # MAGIC | --- | --- | --- |
-# MAGIC | 1 | Read Member 3's weekly feature table (or its CSV export) | |
+# MAGIC | 1 | Read Neel Patel's weekly feature table (or its CSV export) | |
 # MAGIC | 2 | Define the "sharp rise" label and the naive baseline; build the model input | `m4_model_input_*` |
 # MAGIC | 3 | Time-based split, class weights, cross-validation folds | |
 # MAGIC | 4 | Tune logistic regression, random forest and GBT with `CrossValidator` + `ParamGridBuilder` | |
 # MAGIC | 5 | Evaluate every model and the baseline on the test weeks | `m4_model_results_*`, `m4_test_predictions_*` |
-# MAGIC | 6 | Save the best `PipelineModel` for Member 5; feature weights | model folder in the volume, `m4_feature_weights_*` |
+# MAGIC | 6 | Save the best `PipelineModel` for Andrew Lin; feature weights | model folder in the volume, `m4_feature_weights_*` |
 # MAGIC | 7 | (A&B) Lead-lag: tone change vs conflict change at different week offsets | `m4_lead_lag_*` |
 # MAGIC | 8 | (A&B) Backtest around the largest rises in the test weeks (plus any events listed by hand) | `m4_backtest_*` |
 # MAGIC | 9 | (A&B) Learning curve: score vs training-set size | `m4_learning_curve_*` |
@@ -73,7 +73,7 @@ GAP_WEEKS = 1
 NUM_FOLDS = 3
 CV_PARALLELISM = 4
 SEED = 42
-SELECTION_FRACTION = 0.5     # Member 3 picks dyads on the first half of the weeks; training must cover them
+SELECTION_FRACTION = 0.5     # Neel Patel picks dyads on the first half of the weeks; training must cover them
 LEAD_LAG_MAX = 4             # weeks either side
 BACKTEST_TOP_N = 5           # largest rises in the test weeks to plot
 BACKTEST_WINDOW_WEEKS = 4    # weeks shown either side of each backtest week
@@ -82,7 +82,7 @@ BACKTEST_EVENTS = []         # e.g. [("AAA_BBB", "2026-08-12", "what happened")]
 SUFFIX = "_sample" if SAMPLE_MODE else "_full"
 T = lambda name: f"{CATALOG}.{SCHEMA}.{name}{SUFFIX}"
 T_WEEKLY_IN = T("dyad_weekly_features")                                  # written by 03_dyad_tone_index
-CSV_IN = f"{VOLUME_ROOT}/exports/member3/dyad_weekly_features{SUFFIX}.csv"  # Member 3's export, for other workspaces
+CSV_IN = f"{VOLUME_ROOT}/exports/member3/dyad_weekly_features{SUFFIX}.csv"  # Neel Patel's export, for other workspaces
 T_INPUT, T_RESULTS, T_PRED = T("m4_model_input"), T("m4_model_results"), T("m4_test_predictions")
 T_WEIGHTS, T_LEADLAG, T_BACKTEST = T("m4_feature_weights"), T("m4_lead_lag"), T("m4_backtest")
 T_CURVE, T_PARAMS = T("m4_learning_curve"), T("m4_run_params")
@@ -99,14 +99,14 @@ print(f"label: next week's material conflict >= max({mc.RISE_RATIO} x baseline, 
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC ## 1 · Input: Member 3's weekly feature table
+# MAGIC ## 1 · Input: Neel Patel's weekly feature table
 # MAGIC
 # MAGIC One row per selected dyad per complete Monday-to-Sunday week (`week_start`), on a **dense calendar**: a week with no
 # MAGIC events is still a row, with 0 counts and NULL tone. The table and its rules are described in
 # MAGIC `docs/handoff-member3-features.md`.
 # MAGIC
 # MAGIC In a full Run All, notebook 03 has just written the table in this workspace. Each of us also has our own Free
-# MAGIC Edition workspace, so if the table isn't here, the notebook reads Member 3's CSV export from the volume instead (dates
+# MAGIC Edition workspace, so if the table isn't here, the notebook reads Neel Patel's CSV export from the volume instead (dates
 # MAGIC arrive as `yyyy-MM-dd` text and are turned back into dates).
 
 # COMMAND ----------
@@ -120,12 +120,12 @@ elif os.path.exists(CSV_IN):
     INPUT_SOURCE = CSV_IN
 else:
     raise RuntimeError(f"No weekly features: run 03_dyad_tone_index first with sample_mode={str(SAMPLE_MODE).lower()}, "
-                       f"or upload Member 3's dyad_weekly_features{SUFFIX}.csv to {CSV_IN}")
+                       f"or upload Neel Patel's dyad_weekly_features{SUFFIX}.csv to {CSV_IN}")
 
 needed = {"row_key", "dyad", "country_a", "country_b", "week_start", mc.LABEL_SOURCE} | set(mc.FEATURES)
 missing = sorted(needed - {"conflict_baseline4"} - set(weekly.columns))  # conflict_baseline4 is added in step 2
 if missing:
-    raise RuntimeError(f"{INPUT_SOURCE} is missing columns {missing}; check them against Member 3's handoff note")
+    raise RuntimeError(f"{INPUT_SOURCE} is missing columns {missing}; check them against Neel Patel's handoff note")
 
 shape = weekly.agg(F.count(F.lit(1)).alias("rows"), F.countDistinct("dyad").alias("dyads"),
                    F.countDistinct("week_start").alias("weeks"), F.min("week_start").alias("first"),
@@ -156,7 +156,7 @@ assert shape["rows"] == shape["dyads"] * shape["weeks"], "expected a dense dyad 
 # MAGIC same rule. It predicts a rise whenever this week's count already clears the threshold. Its margin (this week's count
 # MAGIC minus the threshold) ranks rows for its PR curve.
 # MAGIC
-# MAGIC **Features.** Every backward-looking column of Member 3's table plus the baseline (24 in all): this week's tone
+# MAGIC **Features.** Every backward-looking column of Neel Patel's table plus the baseline (24 in all): this week's tone
 # MAGIC three ways, its change from last week and from the trailing 4 weeks (`tone_drop_vs_trailing4`, the research
 # MAGIC question's signal), Goldstein, the four `QuadClass` counts, mentions, and the dyad's trailing conflict history.
 # MAGIC Heavy-tailed counts get `log1p`, a fixed formula with nothing fitted, so applying it before the split leaks nothing.
@@ -187,7 +187,7 @@ display(data.where("label IS NOT NULL").groupBy("week_start")
 # MAGIC
 # MAGIC - **The gap week.** The last training week's label is the first test week's conflict count, so that week is dropped
 # MAGIC   (handoff rule 4). In sample mode there are only 2 labeled weeks, so the gap is skipped and the notebook says so.
-# MAGIC - **Training covers Member 3's dyad-selection weeks.** Member 3 chose the dyads on the first half of the weeks, so the
+# MAGIC - **Training covers Neel Patel's dyad-selection weeks.** Neel Patel chose the dyads on the first half of the weeks, so the
 # MAGIC   training period must include all of them. Otherwise the test weeks would have influenced which dyads are in the
 # MAGIC   data. This is checked (an error in full mode, a warning in sample mode, which only has 3 weeks).
 # MAGIC
@@ -213,7 +213,7 @@ TRAIN_WEEKS, GAP, TEST_WEEKS = split["train"], split["gap"], split["test"]
 
 selection_weeks = max(1, math.ceil(len(all_weeks) * SELECTION_FRACTION))
 covers_selection = len(TRAIN_WEEKS) >= selection_weeks
-msg = (f"training weeks ({len(TRAIN_WEEKS)}) must cover Member 3's {selection_weeks} dyad-selection weeks "
+msg = (f"training weeks ({len(TRAIN_WEEKS)}) must cover Neel Patel's {selection_weeks} dyad-selection weeks "
        f"({all_weeks[0]}..{all_weeks[selection_weeks - 1]})")
 if not covers_selection and not SAMPLE_MODE:
     raise RuntimeError(msg)
@@ -299,11 +299,11 @@ save(best_scored.select("row_key", "dyad", "country_a", "country_b", "week_start
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC ## 6 · Save the best model (for Member 5) and look inside it
+# MAGIC ## 6 · Save the best model (for Andrew Lin) and look inside it
 # MAGIC
 # MAGIC The chosen `PipelineModel` is saved to the volume. To use it, load it with `PipelineModel.load(path)` and transform
 # MAGIC rows that have the feature columns listed in the run parameters, built the same way as here:
-# MAGIC `mc.model_frame(mc.add_label(weekly))` on a table shaped like Member 3's. The imputer and scaler are inside the model.
+# MAGIC `mc.model_frame(mc.add_label(weekly))` on a table shaped like Neel Patel's. The imputer and scaler are inside the model.
 # MAGIC
 # MAGIC **Feature weights.** For logistic regression these are coefficients on standardised features, so their sizes are
 # MAGIC comparable and the sign shows the direction. A negative weight on `tone_drop_vs_trailing4` means a tone drop raises
@@ -409,7 +409,7 @@ display(curve_pd)
 # MAGIC %md
 # MAGIC ## 10 · Run parameters
 # MAGIC
-# MAGIC One row with every setting and count of this run, for the report and for Member 5 (the model path and its feature
+# MAGIC One row with every setting and count of this run, for the report and for Andrew Lin (the model path and its feature
 # MAGIC list).
 
 # COMMAND ----------

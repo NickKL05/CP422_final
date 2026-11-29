@@ -1,4 +1,4 @@
-"""Helpers for Member 3's dyad notebooks (03_dyad_tone_index, 04_actor_network, 05_skew_salting_ab).
+"""Helpers for Neel Patel's dyad notebooks (03_dyad_tone_index, 04_actor_network, 05_skew_salting_ab).
 
 Kept free of Databricks-only APIs (dbutils, display) for the same reason as gdelt_common.py: the notebooks import it
 from their Git folder, and tests/test_dyads_local.py runs the exact same functions on a local Spark with synthetic
@@ -194,7 +194,7 @@ def size_summary(sizes):
 # --- typing and cleaning --------------------------------------------------------------------------------------
 def _code(c):
     """String code column: trimmed, upper-cased, '' turned into NULL. CAST(... AS STRING) first, so this works whether
-    the source column is still a string (bronze) or was already typed (Member 2's table)."""
+    the source column is still a string (bronze) or was already typed (Dhairya Patel's table)."""
     return f"NULLIF(UPPER(TRIM(CAST(`{c}` AS STRING))), '')"
 
 
@@ -273,7 +273,7 @@ def flag_events(typed, lookups, spark):
         return F.coalesce(m[F.col(c)], F.col(c))
 
     # Keep the first report of a duplicated GLOBALEVENTID: earliest DATEADDED, then most mentions, then smallest
-    # source_file and SOURCEURL (the same order as Member 2's cleaning step), then a hash of the event's fields, so the
+    # source_file and SOURCEURL (the same order as Dhairya Patel's cleaning step), then a hash of the event's fields, so the
     # choice is deterministic. dropDuplicates() would keep an arbitrary copy.
     order = [F.col("added_date").asc_nulls_last(), F.col("num_mentions").desc_nulls_last()]
     order += [F.col(c).asc_nulls_last() for c in ("source_file", "source_url") if c in typed.columns]
@@ -510,7 +510,7 @@ FROM base
 
 
 def weekly_features(spark, dense, partitions, view="m3_dyad_week_v"):
-    """Weekly feature table for Member 4. Repartitioned by dyad first for the same reason as the daily window."""
+    """Weekly feature table for Romin Gandhi. Repartitioned by dyad first for the same reason as the daily window."""
     from pyspark.sql import functions as F
     dense.repartition(partitions, "dyad").createOrReplaceTempView(view)
     out = spark.sql(WEEKLY_FEATURES_SQL.format(view=view))
@@ -559,12 +559,12 @@ def clean_coverage_gaps(spark, events_clean, events_bronze, range_start, range_e
 def resolve_events_source(spark, choice, events_clean, events_bronze, range_start, range_end):
     """Pick the events table and restrict it to the run's file months.
 
-    choice: 'auto' (Member 2's EVENTS_CLEAN if it exists in this workspace, else events_bronze), 'member2_clean' or
+    choice: 'auto' (Dhairya Patel's EVENTS_CLEAN if it exists in this workspace, else events_bronze), 'member2_clean' or
     'bronze_fallback'. Returns a dict with the chosen table, the in-range DataFrame and everything the banner prints.
     If the table has file_year/file_month, the range is applied on those partition columns so Delta prunes; otherwise
     typed_in_range() filters on DATEADDED after typing (correct, but without pruning).
 
-    Coverage guard: Member 2's table is only used if it holds every file month that events_bronze holds for the range.
+    Coverage guard: Dhairya Patel's table is only used if it holds every file month that events_bronze holds for the range.
     With 'auto' a gap falls back to events_bronze with a NOTE in the banner; with 'member2_clean' a gap is an error.
     """
     member2_ready = spark.catalog.tableExists(events_clean)
@@ -586,7 +586,7 @@ def resolve_events_source(spark, choice, events_clean, events_bronze, range_star
     lower = {c.lower(): c for c in df.columns}
     missing = [c for c in SOURCE_COLUMNS if c.lower() not in lower]
     if missing:
-        raise RuntimeError(f"{source} is missing columns {missing}; agree the column names with Member 2")
+        raise RuntimeError(f"{source} is missing columns {missing}; agree the column names with Dhairya Patel")
     dtypes = dict(df.dtypes)
     warnings = [f"{c} is not a string in {source}; leading zeros ('010') may already be lost"
                 for c in ["EventCode", "EventBaseCode", "EventRootCode"] if dtypes[lower[c.lower()]] != "string"]
@@ -602,9 +602,9 @@ def resolve_events_source(spark, choice, events_clean, events_bronze, range_star
 
 
 def source_banner(info):
-    """The loud banner every notebook prints, so fallback results are never mistaken for Member 2's."""
+    """The loud banner every notebook prints, so fallback results are never mistaken for Dhairya Patel's."""
     line = "=" * 100
-    how = ("  -> Member 2's cleaned table" if info["use_member2"] else
+    how = ("  -> Dhairya Patel's cleaned table" if info["use_member2"] else
            f"  -> FALLBACK: cast-and-clean over events_bronze inside the notebook ({info['events_clean']} "
            f"{'exists but was not used' if info['member2_ready'] else 'does not exist yet'})")
     out = [line, f"EVENTS SOURCE: {info['source']}", how,

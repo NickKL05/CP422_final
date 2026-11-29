@@ -1,4 +1,4 @@
-"""Local check of Member 3's dyad logic (notebooks/dyad_common.py) on tiny synthetic data.
+"""Local check of Neel Patel's dyad logic (notebooks/dyad_common.py) on tiny synthetic data.
 
 It runs the same functions the 03_dyad_tone_index notebook calls, on hand-made rows whose correct answers can be
 worked out on paper:
@@ -14,8 +14,8 @@ worked out on paper:
   7. repartitioning by dyad before the windows leaves exactly one shuffle (no second exchange for the window);
   8. PageRank (notebook 04) matches hand-solvable graphs and its Spark version matches the driver version, and salting
      (notebook 05) assigns the right buckets, keeps aggregates and join results exact, and shrinks the largest partition;
-  9. Member 2's cleaned table is only used when it covers every file month of the run, and duplicate events are broken
-     with the same tie-breakers as Member 2's cleaning step.
+  9. Dhairya Patel's cleaned table is only used when it covers every file month of the run, and duplicate events are broken
+     with the same tie-breakers as Dhairya Patel's cleaning step.
 
 Needs only PySpark (no Delta, no Databricks). From the repo root:
   pip install pyspark
@@ -283,7 +283,7 @@ assert dc.median([3, 1, 2]) == 2 and dc.median([4, 1, 2, 3]) == 2.5
 print(f"[8] PageRank OK (cycle = 1/3 each; dangling graph matches closed form; Spark = driver after 3 steps); "
       f"salting OK (buckets {salts}, two-stage counts exact, largest partition {before[0]} -> {after[0]} rows)")
 
-# 9. Coverage guard and duplicate tie-breakers (the contract with Member 2's events_clean) ------------------------
+# 9. Coverage guard and duplicate tie-breakers (the contract with Dhairya Patel's events_clean) ------------------------
 # Bronze holds September and October; the "cleaned" table only October (as after a sample-mode run of 02).
 cov_rows = [ev("c1", "20260915", "20260915", "USA", "CHN", "1.0", "1") + (2026, 9),
             ev("c2", "20261015", "20261015", "USA", "CHN", "1.0", "1") + (2026, 10)]
@@ -306,7 +306,7 @@ assert dc.resolve_events_source(spark, "bronze_fallback", "t_clean_full", "t_bro
                                 "2026-10-31")["source"] == "t_bronze"
 
 # Duplicates that tie on DATEADDED and NumMentions: the smaller source_file wins, then the smaller SOURCEURL
-# (Member 2's order). Without these columns the hash tie-break still makes the choice deterministic.
+# (Dhairya Patel's order). Without these columns the hash tie-break still makes the choice deterministic.
 tie_cols = COLS + ["SOURCEURL", "source_file"]
 tie = spark.createDataFrame([
     ev("t1", "20261005", "20261005", "USA", "CHN", "5.0", "2") + ("http://b.example", "20261005.export.CSV"),
@@ -317,7 +317,7 @@ tie = spark.createDataFrame([
 typed_tie = dc.typed_events(tie)
 assert {"source_file", "source_url"} <= set(typed_tie.columns)
 kept = {r["event_id"]: r["avg_tone"] for r in dc.flag_events(typed_tie, lk, spark).where("reason = 'eligible'").collect()}
-assert kept == {"T1": -5.0, "T2": -7.0}, kept          # ids are upper-cased by typing, as in Member 2's step
+assert kept == {"T1": -5.0, "T2": -7.0}, kept          # ids are upper-cased by typing, as in Dhairya Patel's step
 no_tb = dc.flag_events(dc.typed_events(tie.drop("SOURCEURL", "source_file")), lk, spark)
 first = sorted((r["event_id"], r["avg_tone"]) for r in no_tb.where("reason = 'eligible'").collect())
 again = sorted((r["event_id"], r["avg_tone"]) for r in no_tb.where("reason = 'eligible'").collect())
