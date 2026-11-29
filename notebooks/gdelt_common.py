@@ -98,9 +98,13 @@ def download_and_extract(file_info, dest_dir, tmp_dir="/tmp/gdelt_dl", attempts=
     os.makedirs(tmp_dir, exist_ok=True)
     csv_name = file_info["name"][:-4]  # strip ".zip"
     csv_path = os.path.join(dest_dir, csv_name)
-    if os.path.exists(csv_path) and os.path.getsize(csv_path) > 0:
+    try:                                   # one stat call: on a volume, exists() and getsize() can disagree
+        existing = os.stat(csv_path).st_size
+    except OSError:
+        existing = 0
+    if existing > 0:
         return {"name": csv_name, "csv_path": csv_path, "zip_bytes": 0,
-                "csv_bytes": os.path.getsize(csv_path), "seconds": 0.0, "skipped": True}
+                "csv_bytes": existing, "seconds": 0.0, "skipped": True}
 
     t0 = time.time()
     zip_path = os.path.join(tmp_dir, file_info["name"])
@@ -126,16 +130,16 @@ def download_and_extract(file_info, dest_dir, tmp_dir="/tmp/gdelt_dl", attempts=
     # Extract on local disk, then copy the finished CSV into dest_dir in one go. Renaming a file inside a Unity
     # Catalog volume fails on serverless ("OSError: [Errno 126] Required key not available"), so nothing is renamed
     # there. If the copy fails, the partial file is removed, so a re-run never mistakes it for a complete CSV.
+    # The size comes from the local file: a volume may not show a new file's size straight after the write.
     # AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this change. Reviewed and tested by Nick Kunde-Lenny.
     import shutil
     local_csv = os.path.join(tmp_dir, csv_name)
     with zipfile.ZipFile(zip_path) as zf, zf.open(zf.namelist()[0]) as src, open(local_csv, "wb") as dst:
         shutil.copyfileobj(src, dst, 1 << 20)
     os.remove(zip_path)
+    csv_bytes = os.path.getsize(local_csv)
     try:
         shutil.copyfile(local_csv, csv_path)
-        if os.path.getsize(csv_path) != os.path.getsize(local_csv):
-            raise IOError(f"incomplete copy of {csv_name}")
     except Exception:
         try:
             os.remove(csv_path)
@@ -145,7 +149,7 @@ def download_and_extract(file_info, dest_dir, tmp_dir="/tmp/gdelt_dl", attempts=
     finally:
         os.remove(local_csv)
     return {"name": csv_name, "csv_path": csv_path, "zip_bytes": zip_bytes,
-            "csv_bytes": os.path.getsize(csv_path), "seconds": round(time.time() - t0, 1), "skipped": False}
+            "csv_bytes": csv_bytes, "seconds": round(time.time() - t0, 1), "skipped": False}
 
 
 # --- Spark: CSV landing folder -> bronze DataFrame -------------------------------------------------

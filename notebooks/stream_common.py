@@ -177,12 +177,23 @@ def land_files(names, staging_dir, landing_dir):
     files first. No query runs while files are copied (each tick is one availableNow run), so the stream never
     reads a half-copied file.
     """
+    import time
     os.makedirs(landing_dir, exist_ok=True)
     total = 0
     for n in sorted(names):
         src = os.path.join(staging_dir, n)
-        shutil.copyfile(src, os.path.join(landing_dir, n))
-        total += os.path.getsize(src)
+        for attempt in range(1, 5):        # volume writes can fail for a moment on serverless (see stage_files)
+            try:
+                shutil.copyfile(src, os.path.join(landing_dir, n))
+                break
+            except OSError:
+                if attempt == 4:
+                    raise
+                time.sleep(3 * attempt)
+        try:
+            total += os.stat(src).st_size  # only reported, so a stat glitch must not stop the run
+        except OSError:
+            pass
     return total
 
 
