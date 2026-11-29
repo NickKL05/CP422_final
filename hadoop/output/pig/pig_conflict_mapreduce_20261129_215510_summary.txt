@@ -1,0 +1,121 @@
+Pig conflict filter (hadoop/pig/conflict_filter.pig)
+mode:        mapreduce
+input:       /gdelt/raw/events/year=*/month=*/*.CSV
+lookup:      /gdelt/lookups/country_centroids.tsv (188 country centroids)
+pig output:  /gdelt/pig/conflict
+started:     2026-11-29T21:55:14Z
+finished:    2026-11-29T21:57:14Z
+wall time:   119.6 s (whole pig command, including job start-up)
+
+== Row counts
+input rows                                          3195940
+conflict rows (QuadClass 3/4, two countries)         144800
+joined rows (both centroids found)                   134378
+rows dropped (a country had no centroid)              10422
+lines in events/ output (wc -l)                      134378
+
+== Conflict events per QuadClass (3 = verbal conflict, 4 = material conflict)
+quad_class  conflict_events    joined_events
+3                     71587            65167
+4                     73213            69211
+
+== Top 20 directed dyads (Actor1CountryCode -> Actor2CountryCode), all conflict events
+actor1 actor2     events
+UKR    RUS          6824
+RUS    UKR          5535
+ISR    PSE          4587
+PSE    ISR          3538
+USA    IRN          3021
+IRN    USA          1960
+USA    ISR          1917
+ISR    IRN          1873
+USA    RUS          1764
+ISR    USA          1430
+SAU    YEM          1427
+YEM    SAU          1340
+RUS    USA          1292
+USA    CHN          1273
+USA    UKR          1207
+IRN    ISR          1145
+CHN    USA          1102
+UKR    USA          1102
+USA    CAN          1012
+ETH    ERI           992
+
+== Actor country codes with no centroid (27 codes; top 20 by event sides)
+code    event_sides
+EUR            4949
+AFR            3396
+WST            1159
+SEA             266
+NMR             226
+PGS             111
+SAS              78
+MEA              77
+MUS              67
+GNQ              48
+KNA              31
+GNB              30
+WAF              25
+CRB              20
+ASA              15
+SAF              15
+CAS              11
+HKG               6
+MAC               6
+SMR               5
+
+== Sample output rows (first 10 lines of /gdelt/pig/conflict/events)
+event_id	sqldate	a1_code	a2_code	quad_class	event_root_code	goldstein	num_mentions	avg_tone	a1_lat	a1_lon	a2_lat	a2_lon
+1327439829	20261012	ARE	EGY	3	11	-2.0	19	-5.40099883651632	24.0	54.0	27.0	30.0
+1327439830	20261012	ARE	EGY	3	11	-2.0	62	-5.47679158372033	24.0	54.0	27.0	30.0
+1327439831	20261012	ARE	EGY	3	11	-2.0	11	-5.52480723836365	24.0	54.0	27.0	30.0
+1327439902	20261012	CAN	USA	4	16	-7.0	4	-1.18854678129347	60.0	-96.0	39.828175	-98.5795
+1327439903	20261012	CAN	USA	4	16	-7.0	16	-1.10406355203215	60.0	-96.0	39.828175	-98.5795
+1327439904	20261012	CAN	USA	4	16	-7.0	9	-1.10406355203215	60.0	-96.0	39.828175	-98.5795
+1327440105	20261012	GBR	USA	3	11	-2.0	6	-6.45462546317902	54.0	-4.0	39.828175	-98.5795
+1327440106	20261012	GBR	USA	3	11	-2.0	6	-6.45462546317902	54.0	-4.0	39.828175	-98.5795
+1327440107	20261012	GBR	USA	3	11	-2.0	18	-6.45462546317902	54.0	-4.0	39.828175	-98.5795
+1327440259	20261012	IRN	ISR	4	19	-10.0	6	-6.91176470588235	32.0	53.0	31.5	34.75
+
+== Pig job statistics (from the log)
+HadoopVersion	PigVersion	UserId	StartedAt	FinishedAt	Features
+3.3.6	0.17.0	root	2026-11-29 21:55:17	2026-11-29 21:57:13	REPLICATED_JOIN,COGROUP,GROUP_BY,ORDER_BY,FILTER,LIMIT,UNION
+
+Success!
+
+Job Stats (time in seconds):
+JobId	Maps	Reduces	MaxMapTime	MinMapTime	AvgMapTime	MedianMapTime	MaxReduceTime	MinReduceTime	AvgReduceTime	MedianReducetime	Alias	Feature	Outputs
+job_1795964829781_0056	1	0	4	4	4	4	0	0	0	0	centroids	MULTI_QUERY,MAP_ONLY	
+job_1795964829781_0057	40	1	8	5	7	7	24	24	24	24	c_conflict,c_raw,conflict,conflict_g,conflict_raw,dyad_g,dyads,raw,raw_g	MULTI_QUERY,COMBINER	
+job_1795964829781_0058	1	1	3	3	3	3	1	1	1	1	c_joined,c_unmatched,j1,j2,joined,joined_all,joined_g,unmatched,unmatched_g	REPLICATED_JOIN,MULTI_QUERY,COMBINER	/gdelt/pig/conflict/events,
+job_1795964829781_0059	1	1	1	1	1	1	1	1	1	1	dyads	SAMPLER	
+job_1795964829781_0060	2	1	3	3	3	3	1	1	1	1	u,u1,u2,u_g,unmatched,unmatched_codes	GROUP_BY,COMBINER	
+job_1795964829781_0061	4	0	4	3	3	3	0	0	0	0	counts	MAP_ONLY	
+job_1795964829781_0062	1	1	3	3	3	3	1	1	1	1	dyads	ORDER_BY,COMBINER	
+job_1795964829781_0063	2	1	4	2	3	3	2	2	2	2	quad	COGROUP	
+job_1795964829781_0064	1	1	1	1	1	1	2	2	2	2	unmatched_codes	SAMPLER	
+job_1795964829781_0065	1	1	1	1	1	1	2	2	2	2	quad	SAMPLER	
+job_1795964829781_0066	1	1	1	1	1	1	2	2	2	2	counts	SAMPLER	
+job_1795964829781_0067	1	1	1	1	1	1	2	2	2	2	dyads		/gdelt/pig/conflict/summary_top_dyads,
+job_1795964829781_0068	1	1	1	1	1	1	1	1	1	1	unmatched_codes	ORDER_BY	/gdelt/pig/conflict/summary_unmatched_codes,
+job_1795964829781_0069	1	1	1	1	1	1	1	1	1	1	counts	ORDER_BY	/gdelt/pig/conflict/summary_counts,
+job_1795964829781_0070	1	1	1	1	1	1	1	1	1	1	quad	ORDER_BY	/gdelt/pig/conflict/summary_quadclass,
+
+Input(s):
+Successfully read 188 records (4849 bytes) from: "/gdelt/lookups/country_centroids.tsv"
+Successfully read 3195940 records (1256676801 bytes) from: "/gdelt/raw/events/year=*/month=*/*.CSV"
+
+Output(s):
+Successfully stored 134378 records (11078942 bytes) in: "/gdelt/pig/conflict/events"
+Successfully stored 27 records (188 bytes) in: "/gdelt/pig/conflict/summary_unmatched_codes"
+Successfully stored 4 records (80 bytes) in: "/gdelt/pig/conflict/summary_counts"
+Successfully stored 2 records (28 bytes) in: "/gdelt/pig/conflict/summary_quadclass"
+Successfully stored 20 records (259 bytes) in: "/gdelt/pig/conflict/summary_top_dyads"
+
+Counters:
+Total records written : 134431
+Total bytes written : 11079497
+Spillable Memory Manager spill count : 0
+Total bags proactively spilled: 0
+Total records proactively spilled: 0

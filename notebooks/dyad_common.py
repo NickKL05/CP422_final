@@ -32,23 +32,42 @@ LOOKUP_FILES = {
 
 def find_lookups_dir(search_paths=None):
     """Locate the repo's lookups/ folder. Databricks Git folders put notebooks/ on sys.path, so lookups/ is its sibling."""
-    for p in (search_paths if search_paths is not None else sys.path):
-        for cand in (os.path.join(p, "..", "lookups"), os.path.join(p, "lookups")):
-            cand = os.path.normpath(cand)
-            if os.path.isfile(os.path.join(cand, LOOKUP_FILES["countries"])):
-                return cand
-    raise FileNotFoundError("lookups/ not found next to the notebooks; open the notebooks from the repo's Git folder")
+    # Serverless sometimes refuses workspace-file access for a moment ("Operation not permitted"), which makes
+    # isfile() return False, so the search is retried a few times before it gives up.
+    # AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this retry. Reviewed and tested by Nick Kunde-Lenny.
+    import time
+    paths = list(search_paths if search_paths is not None else sys.path + [os.getcwd()])
+    for attempt in range(4):
+        for p in paths:
+            for cand in (os.path.join(p or ".", "..", "lookups"), os.path.join(p or ".", "lookups")):
+                cand = os.path.normpath(cand)
+                if os.path.isfile(os.path.join(cand, LOOKUP_FILES["countries"])):
+                    return cand
+        if search_paths is not None:
+            break
+        time.sleep(2 * (attempt + 1))
+    raise FileNotFoundError("lookups/ not found next to the notebooks; open the notebooks from the repo's Git folder "
+                            "(if they are, this is a workspace-file glitch: Run > Restart Python, then run again)")
 
 
 def read_tsv(path):
     """Rows of a tab-separated lookup file, header skipped. The GDELT files use CRLF, so '\\r' is stripped."""
+    import time
     rows = []
-    with open(path, encoding="utf-8", errors="replace") as f:
-        for i, line in enumerate(f):
-            line = line.rstrip("\r\n")
-            if i == 0 or not line.strip():
-                continue
-            rows.append([part.strip() for part in line.split("\t")])
+    for attempt in range(4):                     # same workspace-file glitch as in find_lookups_dir
+        try:
+            with open(path, encoding="utf-8", errors="replace") as f:
+                lines = f.readlines()
+            break
+        except PermissionError:
+            if attempt == 3:
+                raise
+            time.sleep(2 * (attempt + 1))
+    for i, line in enumerate(lines):
+        line = line.rstrip("\r\n")
+        if i == 0 or not line.strip():
+            continue
+        rows.append([part.strip() for part in line.split("\t")])
     return rows
 
 

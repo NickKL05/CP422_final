@@ -386,6 +386,9 @@ else:
             print(f"(no captured output in hadoop/output/{sub}/ yet)")
             continue
         for path in paths:
+            if not path.lower().endswith((".txt", ".log", ".csv", ".tsv", ".out")):
+                print(f"===== {os.path.relpath(path, repo_hadoop_out)} (not text: not printed) =====")
+                continue
             try:
                 with open(path, errors="replace") as fh:
                     lines = fh.readlines()
