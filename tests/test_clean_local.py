@@ -1,3 +1,4 @@
+# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this test. Reviewed and tested by Dhairya Patel.
 """Local test of the typed schema, GDELT 2.0 reader and cleaning rules (Spark local mode, ANSI ON, no Delta).
 
 Checks:

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this script. Reviewed and tested by Dhairya Patel.
 """Events per country per day in PySpark: the same computation as the MapReduce job.
 
     spark-submit summary_spark.py <input path or glob> <output dir> [--shuffle-partitions N]

@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this test. Reviewed and tested by Dhairya Patel.
 # Local test of the summary job WITHOUT a cluster, inside the team image (cp422/hadoop-stack:1.0).
 #   test_summary_local.sh <input glob of GDELT 1.0 daily files> <test output dir>
 # Example (from the repo root on the host; the sample files are mounted read-only into a

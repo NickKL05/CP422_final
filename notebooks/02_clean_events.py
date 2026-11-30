@@ -22,6 +22,7 @@
 
 # COMMAND ----------
 
+# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this cell. Reviewed and tested by Dhairya Patel.
 # Declared here, not only in 00_config: widgets created inside a %run notebook don't show in this
 # notebook's parameter bar. Every top-level notebook starts with this cell.
 dbutils.widgets.dropdown("sample_mode", "true", ["true", "false"], "SAMPLE_MODE")
@@ -32,6 +33,7 @@ dbutils.widgets.dropdown("sample_mode", "true", ["true", "false"], "SAMPLE_MODE"
 
 # COMMAND ----------
 
+# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this cell. Reviewed and tested by Dhairya Patel.
 import time
 from pyspark.sql import functions as F
 import gdelt_common as gc
@@ -68,6 +70,7 @@ if not spark.catalog.tableExists(EVENTS_BRONZE):
 
 # COMMAND ----------
 
+# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this cell. Reviewed and tested by Dhairya Patel.
 typed_types = dict(gc.TYPED_COLUMN_TYPES)
 v1_pos = {c: i + 1 for i, c in enumerate(gc.GDELT_V1_COLUMNS)}
 schema_rows = [(i + 1, c, v1_pos.get(c), typed_types.get(c, "STRING (2.0 only, not kept)"))
@@ -107,6 +110,7 @@ print(f"GDELT 1.0: {len(gc.GDELT_V1_COLUMNS)} columns, GDELT 2.0: {len(gc.GDELT_
 
 # COMMAND ----------
 
+# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this cell. Reviewed and tested by Dhairya Patel.
 bronze = spark.table(EVENTS_BRONZE).where(MONTHS_PRED)
 tagged = gc.tag_drop_rule(gc.to_typed(bronze), LK)
 clean = gc.clean_rows(tagged)
@@ -121,6 +125,7 @@ if bronze.limit(1).count() == 0:
 
 # COMMAND ----------
 
+# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this cell. Reviewed and tested by Dhairya Patel.
 typed_ddl = ",\n  ".join(f"`{c}` {t}" for c, t in gc.TYPED_COLUMN_TYPES)
 CLEAN_COLUMNS = list(gc.TYPED_COLUMN_TYPES) + [("source_file", "STRING"), ("ingest_ts", "TIMESTAMP"),
                                                (gc.PART_YEAR, "INT"), (gc.PART_MONTH, "INT")]
@@ -186,6 +191,7 @@ print(f"wrote {EVENTS_CLEAN} in {clean_s:.0f}s and {CLEAN_AUDIT} in {audit_s:.0f
 
 # COMMAND ----------
 
+# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this cell. Reviewed and tested by Dhairya Patel.
 audit = spark.table(CLEAN_AUDIT).where(MONTHS_PRED)
 
 # Whole processed range, per rule
@@ -200,11 +206,13 @@ display(per_rule)
 
 # COMMAND ----------
 
+# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this cell. Reviewed and tested by Dhairya Patel.
 # Per year
 display(gc.audit_by_year(audit))
 
 # COMMAND ----------
 
+# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this cell. Reviewed and tested by Dhairya Patel.
 # Per month (one column per rule, easier to read than the long table)
 display(audit.groupBy(gc.PART_YEAR, gc.PART_MONTH, "rows_in", "rows_clean")
              .pivot("rule", gc.CLEANING_RULES + [gc.COORDS_RULE]).agg(F.first("rows_affected"))
@@ -217,6 +225,7 @@ display(audit.groupBy(gc.PART_YEAR, gc.PART_MONTH, "rows_in", "rows_clean")
 
 # COMMAND ----------
 
+# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this cell. Reviewed and tested by Dhairya Patel.
 ec = spark.table(EVENTS_CLEAN).where(MONTHS_PRED)
 remap = F.create_map(*[F.lit(x) for kv in sorted(LK["remap"].items()) for x in kv])
 a1 = F.coalesce(remap[F.col("Actor1CountryCode")], F.col("Actor1CountryCode"))
@@ -257,6 +266,7 @@ print("all sanity checks passed")
 
 # COMMAND ----------
 
+# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this cell. Reviewed and tested by Dhairya Patel.
 display(ec.select("GLOBALEVENTID", "SQLDATE", "DATEADDED", "Actor1CountryCode", "Actor2CountryCode", "EventCode",
                   "QuadClass", "GoldsteinScale", "AvgTone", "NumMentions", "ActionGeo_Lat", "ActionGeo_Long").limit(10))
 
@@ -270,6 +280,7 @@ display(ec.select("GLOBALEVENTID", "SQLDATE", "DATEADDED", "Actor1CountryCode", 
 
 # COMMAND ----------
 
+# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this cell. Reviewed and tested by Dhairya Patel.
 V2_DEMO_FILE = "20261001000000.export.CSV.zip"
 V2_DEMO_DIR = f"{VOLUME_ROOT}/landing/v2_demo"
 try:
@@ -312,6 +323,7 @@ finally:
 
 # COMMAND ----------
 
+# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this cell. Reviewed and tested by Dhairya Patel.
 cameo_codes = gc.read_lookup_tsv(spark, f"{LK['dir']}/CAMEO.eventcodes.txt")
 print(f"{cameo_codes.count():,} CAMEO event codes from {LK['dir']}/CAMEO.eventcodes.txt")
 display(ec.groupBy("EventCode").agg(F.count(F.lit(1)).alias("events"))
@@ -333,6 +345,7 @@ display(ec.groupBy("EventCode").agg(F.count(F.lit(1)).alias("events"))
 
 # COMMAND ----------
 
+# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this cell. Reviewed and tested by Dhairya Patel.
 try:
     import dyad_common as dc
 except ImportError:
@@ -367,6 +380,7 @@ else:
 
 # COMMAND ----------
 
+# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this cell. Reviewed and tested by Dhairya Patel.
 import glob
 
 repo_hadoop_out = None

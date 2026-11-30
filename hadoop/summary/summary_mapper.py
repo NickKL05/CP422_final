@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this script. Reviewed and tested by Dhairya Patel.
 """Hadoop Streaming mapper: events per country per day, from raw GDELT 1.0 daily files.
 
 Input  (stdin): raw GDELT 1.0 daily event lines (58 tab-separated fields, no header). With the

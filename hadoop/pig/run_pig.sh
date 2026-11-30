@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this script. Reviewed and tested by Dhairya Patel.
 # Runs the Pig conflict filter (conflict_filter.pig), times it, and writes a human-readable summary.
 #
 # Run inside the namenode container:

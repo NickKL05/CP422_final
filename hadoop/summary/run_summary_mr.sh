@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this script. Reviewed and tested by Dhairya Patel.
 # MapReduce (Hadoop Streaming) job: events per country per day over the raw GDELT files in HDFS.
 # Mapper, combiner and reducer are summary_mapper.py, summary_combiner.py and summary_reducer.py;
 # the definition is in README.md. Run it INSIDE the namenode container:

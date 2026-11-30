@@ -1,3 +1,4 @@
+# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this test. Reviewed and tested by Dhairya Patel.
 """Contract test: Neel Patel's notebooks get the same events from events_clean as from their own fallback.
 
 Neel Patel's 03/04/05 notebooks read EVENTS_CLEAN when it exists (dyad_common.resolve_events_source), look up

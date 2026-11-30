@@ -28,6 +28,7 @@
 
 # COMMAND ----------
 
+# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this cell. Reviewed and tested by Neel Patel.
 # Declared here, not only in 00_config: a widget created inside a %run notebook does not appear in this notebook's
 # parameter bar. Every top-level notebook in the repo starts with this cell.
 dbutils.widgets.dropdown("sample_mode", "true", ["true", "false"], "SAMPLE_MODE")
@@ -54,6 +55,7 @@ dbutils.widgets.dropdown("sample_mode", "true", ["true", "false"], "SAMPLE_MODE"
 
 # COMMAND ----------
 
+# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this cell. Reviewed and tested by Neel Patel.
 import datetime as dt
 import pandas as pd
 from pyspark.sql import functions as F
@@ -109,6 +111,7 @@ print(f"using notebook 03's run of {P['run_ts']}: N = {P['recency_days']} days, 
 
 # COMMAND ----------
 
+# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this cell. Reviewed and tested by Neel Patel.
 EDGES_SQL = """
 SELECT 'all' AS graph, actor1_state AS src, actor2_state AS dst, COUNT(*) AS events, SUM(num_mentions) AS mentions
 FROM m3_net_events_v
@@ -145,6 +148,7 @@ display(edges_df.groupBy("graph").agg(F.count(F.lit(1)).alias("edges"), F.sum("e
 
 # COMMAND ----------
 
+# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this cell. Reviewed and tested by Neel Patel.
 CENTRALITY_SQL = """
 WITH ends AS (
   SELECT graph, src AS country, dst AS partner, events, 'out' AS dir FROM m3_net_edges_v
@@ -231,6 +235,7 @@ pagerank_df = spark.createDataFrame(pd.DataFrame(pr_rows, columns=["graph", "cou
 
 # COMMAND ----------
 
+# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this cell. Reviewed and tested by Neel Patel.
 RANK_SQL = f"""
 SELECT m.*, pr.pagerank,
        RANK() OVER (PARTITION BY m.graph ORDER BY pr.pagerank DESC)  AS rank_pagerank,
@@ -259,6 +264,7 @@ print(f"{T_CENTRALITY}: {cent.count():,} rows")
 
 # COMMAND ----------
 
+# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this cell. Reviewed and tested by Neel Patel.
 show_cols = ["rank_pagerank", "country", "country_name", "pagerank", "strength", "rank_strength", "strength_share",
              "degree", "strength_per_partner", "out_strength", "in_strength"]
 display(cent.where("graph = 'all'").orderBy("rank_pagerank", "country").select(*show_cols).limit(TOP_N))
@@ -273,6 +279,7 @@ display(cent.where("graph = 'all'").orderBy("rank_pagerank", "country").select(*
 
 # COMMAND ----------
 
+# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this cell. Reviewed and tested by Neel Patel.
 display(cent.where("graph = 'material_conflict'").orderBy("rank_pagerank", "country").select(*show_cols).limit(TOP_N))
 display(cent.where("rank_conflict_share IS NOT NULL").orderBy("rank_conflict_share", "country")
         .select("rank_conflict_share", "country", "country_name", "conflict_share_of_activity", "strength",
@@ -287,6 +294,7 @@ display(cent.where("rank_conflict_share IS NOT NULL").orderBy("rank_conflict_sha
 
 # COMMAND ----------
 
+# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this cell. Reviewed and tested by Neel Patel.
 src_names = countries_df.select(F.col("code").alias("src"), F.col("name").alias("src_name"))
 dst_names = countries_df.select(F.col("code").alias("dst"), F.col("name").alias("dst_name"))
 display(edges_df.where("graph = 'material_conflict'")

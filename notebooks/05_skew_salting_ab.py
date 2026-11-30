@@ -33,6 +33,7 @@
 
 # COMMAND ----------
 
+# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this cell. Reviewed and tested by Neel Patel.
 # Declared here, not only in 00_config: a widget created inside a %run notebook does not appear in this notebook's
 # parameter bar. Every top-level notebook in the repo starts with this cell.
 dbutils.widgets.dropdown("sample_mode", "true", ["true", "false"], "SAMPLE_MODE")
@@ -55,6 +56,7 @@ dbutils.widgets.dropdown("sample_mode", "true", ["true", "false"], "SAMPLE_MODE"
 
 # COMMAND ----------
 
+# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this cell. Reviewed and tested by Neel Patel.
 import pandas as pd
 from pyspark.sql import functions as F
 import dyad_common as dc
@@ -102,6 +104,7 @@ for k in ["spark.sql.adaptive.enabled", "spark.sql.adaptive.skewJoin.enabled",
 
 # COMMAND ----------
 
+# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this cell. Reviewed and tested by Neel Patel.
 skew_input = (dc.typed_in_range(src)
               .where("actor1_country IS NOT NULL AND event_id IS NOT NULL AND num_mentions IS NOT NULL "
                      "AND avg_tone IS NOT NULL")

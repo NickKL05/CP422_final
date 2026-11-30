@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this script. Reviewed and tested by Dhairya Patel.
 """Check that the MapReduce and Spark summary outputs are the same result.
 
     python3 compare_outputs.py <mr output> <spark output> [--tolerance 1e-6] [--names A B]

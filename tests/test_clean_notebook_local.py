@@ -1,3 +1,4 @@
+# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this test. Reviewed and tested by Dhairya Patel.
 """Local end-to-end test of the 02_clean_events notebook itself (Spark local mode + Delta, ANSI ON).
 
 tests/test_clean_local.py tests the functions in gdelt_common.py. This test runs the NOTEBOOK FILE,

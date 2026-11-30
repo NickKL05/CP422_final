@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this script. Reviewed and tested by Dhairya Patel.
 """Hadoop Streaming reducer: final events per country per day.
 
 Input  (sorted by key): <SQLDATE>|<Actor1CountryCode>  <count>  <sum_mentions>  <sum_tone>

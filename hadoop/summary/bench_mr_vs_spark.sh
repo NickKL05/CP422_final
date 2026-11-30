@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this script. Reviewed and tested by Dhairya Patel.
 # Benchmark: the events-per-country-per-day summary in MapReduce vs Spark on YARN, on the same
 # cluster and the same input. Run it INSIDE the namenode container, with nothing else running
 # on the cluster:

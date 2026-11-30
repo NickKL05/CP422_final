@@ -34,6 +34,7 @@
 
 # COMMAND ----------
 
+# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this cell. Reviewed and tested by Neel Patel.
 # Declared here, not only in 00_config: a widget created inside a %run notebook does not appear in this notebook's
 # parameter bar. Every top-level notebook in the repo starts with this cell.
 dbutils.widgets.dropdown("sample_mode", "true", ["true", "false"], "SAMPLE_MODE")
@@ -59,6 +60,7 @@ dbutils.widgets.dropdown("sample_mode", "true", ["true", "false"], "SAMPLE_MODE"
 
 # COMMAND ----------
 
+# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this cell. Reviewed and tested by Neel Patel.
 import datetime as dt
 import pandas as pd
 from pyspark.sql import functions as F
@@ -111,6 +113,7 @@ print(f"SAMPLE_MODE={SAMPLE_MODE}  files {RANGE_START}..{RANGE_END}  outputs end
 
 # COMMAND ----------
 
+# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this cell. Reviewed and tested by Neel Patel.
 # EVENTS_CLEAN and EVENTS_BRONZE come from 00_config (via %run above). The same helper picks the source in 03, 04 and 05.
 src = dc.resolve_events_source(spark, dbutils.widgets.get("events_source"), EVENTS_CLEAN, EVENTS_BRONZE,
                                RANGE_START, RANGE_END)
@@ -186,6 +189,7 @@ print(f"in effect: spark.sql.shuffle.partitions={conf_get('spark.sql.shuffle.par
 
 # COMMAND ----------
 
+# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this cell. Reviewed and tested by Neel Patel.
 lk = dc.load_lookups()
 eventcodes_df = spark.createDataFrame(sorted(lk["eventcodes"].items()), "code STRING, description STRING")
 countries_df = spark.createDataFrame(sorted(lk["countries"].items()), "code STRING, name STRING")
@@ -352,6 +356,7 @@ print(f"complete days {FIRST_DAY}..{LAST_DAY}; {len(WEEK_STARTS)} complete weeks
 
 # COMMAND ----------
 
+# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this cell. Reviewed and tested by Neel Patel.
 save(dc.eligible_events(flagged, eventcodes_df, RECENCY_DAYS, FIRST_DAY, LAST_DAY), T_EVENTS)
 events_df = spark.table(T_EVENTS)
 n_clean = events_df.count()
@@ -445,6 +450,7 @@ print(f"{T_DAILY}: {daily_df.count():,} dyad-days with a full 7-day window")
 
 # COMMAND ----------
 
+# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this cell. Reviewed and tested by Neel Patel.
 top_dyad = (events_df.groupBy("dyad").count().orderBy(F.desc("count")).first() or {"dyad": None})["dyad"]
 display(daily_df.where(F.col("dyad") == top_dyad).orderBy("event_date")
         .select("row_key", "event_date", "n_events", "tone_wmean_day", "tone_rolling7_wmean", "events_rolling7",
@@ -513,6 +519,7 @@ display(weekly_df.where(F.col("dyad") == top_dyad).orderBy("week_start"))
 
 # COMMAND ----------
 
+# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this cell. Reviewed and tested by Neel Patel.
 last_week = WEEK_STARTS[-1]
 chk = weekly_df.agg(
     F.count(F.lit(1)).alias("rows"),
@@ -551,6 +558,7 @@ print(f"checks passed: weekly {chk['rows']:,} rows = {n_selected:,} dyads x {len
 
 # COMMAND ----------
 
+# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this cell. Reviewed and tested by Neel Patel.
 params = {
     "run_ts": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), "sample_mode": SAMPLE_MODE,
     "events_source": EVENTS_SOURCE, "used_fallback": not use_member2,
@@ -586,6 +594,7 @@ display(spark.table(T_PARAMS))
 
 # COMMAND ----------
 
+# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this cell. Reviewed and tested by Neel Patel.
 names = F.broadcast(countries_df)
 display(events_df.groupBy("dyad", "country_a", "country_b")
         .agg(F.count(F.lit(1)).alias("events"),

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this script. Reviewed and tested by Dhairya Patel.
 """Hadoop Streaming combiner: partial sums per (SQLDATE, Actor1CountryCode) inside one map task.
 
 Input and output use the same format, which is also the mapper's output format:

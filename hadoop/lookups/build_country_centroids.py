@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this script. Reviewed and tested by Dhairya Patel.
 """Build hadoop/lookups/country_centroids.tsv: one latitude/longitude per CAMEO actor country code.
 
 GDELT doesn't publish a centroid per CAMEO country code, so this script derives one from the events
