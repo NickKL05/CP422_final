@@ -147,7 +147,30 @@ def png(path):
 
 # ===== 08: benchmarks =====
 print("===== 08_benchmarks")
-g8 = run_notebook("notebooks/08_benchmarks.py",
+FINAL = "notebooks/CP422_final_pipeline.py"
+
+
+def notebook_for(part, name):
+    """The notebook file to run for one part. With FINAL_NOTEBOOK=1 in the environment, it is that part of the merged
+    submission notebook instead: its opening cells (widget helper, settings, shuffle default; the settings cell is
+    replaced by "%run ./00_config" so the runner points it at the local catalog) followed by the part's own cells."""
+    if os.environ.get("FINAL_NOTEBOOK") != "1":
+        return f"notebooks/{name}.py"
+    cells = open(FINAL, encoding="utf-8").read().split("# COMMAND ----------")
+    starts = [i for i, c in enumerate(cells) if c.lstrip().startswith("# MAGIC %md\n# MAGIC # 0")]
+    first = next(i for i in starts if "# MAGIC # 01 " in cells[i])
+    head = [("\n# MAGIC %run ./00_config\n" if "SAMPLE_MODE = dbutils.widgets.get" in c else c)
+            for c in cells[:first] if "# MAGIC # 00 " not in c]
+    i = next(i for i in starts if f"# MAGIC # {part} " in cells[i])
+    end = next((j for j in starts if j > i), len(cells))
+    path = f"{WORK}/final_part_{part}.py"
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write("# COMMAND ----------".join(head + cells[i:end]))
+    print(f"(running part {part} of {FINAL}: {end - i} cells after {len(head)} opening cells)")
+    return path
+
+
+g8 = run_notebook(notebook_for("08", "08_benchmarks"),
                   ("RUNS = int(dbutils.widgets.get", {"SIZES": [1, 2], "SCAN_SIZES": [1, 2], "PARTITIONS": [8, 32],
                                                       "RUNS": 1, "KEEP_FILES": True}))
 runs = spark.table(T("m5_bench_runs"))
@@ -186,7 +209,7 @@ print(f"{n_events:,} clean dyadic events on {first_day}")
 # ===== 09: world maps =====
 print("===== 09_world_maps")
 html_before = len(HTML)
-g9 = run_notebook("notebooks/09_world_maps.py")
+g9 = run_notebook(notebook_for("09", "09_world_maps"))
 country = spark.table(T("m5_country_map")).toPandas()
 assert int(country["events"].sum()) == 2 * n_events
 assert len(country) > 100 and country["on_map"].sum() > 30, (len(country), country["on_map"].sum())
@@ -208,7 +231,7 @@ print(f"09 OK: {len(country)} countries ({int(country['on_map'].sum())} on the m
 
 # ===== 07: streaming alerts =====
 print("===== 07_streaming_alerts")
-g7 = run_notebook("notebooks/07_streaming_alerts.py",
+g7 = run_notebook(notebook_for("07", "07_streaming_alerts"),
                   ("REPLAY_START, REPLAY_END, BACKLOG_DAYS =", {"REPLAY_END": "2026-11-02T03:45:00",
                                                                 "BACKLOG_DAYS": 1}))
 assert g7["RECENCY_DAYS"] == 1, "N must come from the m3_run_params table"
@@ -226,4 +249,4 @@ print(f"07 OK: {len(g7['staged'])} files in {len(batches)} micro-batches, checks
 
 spark.stop()
 shutil.rmtree(WORK, ignore_errors=True)
-print(f"NOTEBOOKS 07-09 TEST PASSED (07, 08, 09 Run All; {len(FIGURES)} figures displayed)")
+print(f"NOTEBOOKS 07-09 TEST PASSED ({'merged notebook parts' if os.environ.get('FINAL_NOTEBOOK') == '1' else 'part notebooks'} 07, 08, 09; {len(FIGURES)} figures displayed)")
