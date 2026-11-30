@@ -400,8 +400,13 @@ else:
             print(f"(no captured output in hadoop/output/{sub}/ yet)")
             continue
         for path in paths:
-            if not path.lower().endswith((".txt", ".log", ".csv", ".tsv", ".out")):
-                print(f"===== {os.path.relpath(path, repo_hadoop_out)} (not text: not printed) =====")
+            # Print the summaries and small result tables; list the raw job logs, per-run sample files and
+            # charts by name only, so the cell stays within Databricks' output limit.
+            rel = os.path.relpath(path, repo_hadoop_out)
+            low = path.lower()
+            if (not low.endswith((".txt", ".csv", ".tsv", ".out")) or "_samples" in low
+                    or f"{os.sep}logs{os.sep}" in path or "/logs/" in path):
+                print(f"----- {rel} (log, raw samples or image: listed only)")
                 continue
             try:
                 with open(path, errors="replace") as fh:
