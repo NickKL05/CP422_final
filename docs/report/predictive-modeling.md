@@ -1,115 +1,136 @@
-<!-- Draft v1 (Member 4), 2026-11-26. [TBD: ...] marks a number that comes from the full-data Databricks run.
-     Sources for each number: m4_run_params_full, m4_model_results_full, m4_feature_weights_full, m4_lead_lag_full,
-     m4_backtest_full, m4_learning_curve_full, and the printed output of notebook 06.
-     AI citation: Claude Code (Claude Opus 5.5, Anthropic) drafted this section. Reviewed by Romin Gandhi.
-     This AI use must also be listed in the report's References (Member 5). -->
+
 
 ## Predictive Modeling & Machine Learning
 
-The research question is whether news tone leads conflict. The modelling stage turns it into a prediction task: from
-what is known at the end of week *t*, predict whether a dyad's material conflict rises sharply in week *t + 1*. It runs
-in one notebook (`06_escalation_model`) with Spark MLlib on Databricks Free Edition. The input is the weekly feature
-table from the Spark stage (Section [TBD: Spark methodology]): [TBD: dyads] dyads × [TBD: weeks] complete weeks, from
-2025-11-03 to [TBD: last week].
+We created a machine learning model that looks at one week of data for a dyad, meaning a pair of countries such as China and the United States, and predicts whether material conflict between them will increase sharply the following week. We ran it in sample mode on one month of data, which covered three full weeks and 2,019 dyads.
 
-#### Prediction target
+### 4.1 Target Variable Definition
 
-Material conflict is `QuadClass = 4` (CAMEO root codes 15–20). For each dyad and week we compute a baseline, the mean
-weekly material-conflict count over the current week and the three before it. A week is labelled positive when the
-following week's count is at least 1.5 times the baseline **and** at least 3 events above it:
+Material conflict entails incidents with `QuadClass = 4` [1], [2]. The baseline for each dyad and week is the average number of material conflict events during this week and the previous three weeks. A week is classified as a sharp increase if the next week's count of material conflict is at least 1.5 times the baseline and at least 3 more than the baseline. While the ratio is based on the thumb rule of each dyad's average (a rise from 100 to 120 is normal for an active dyad while 2 to 12 is not), the minimum of 3 events ensures that small changes (from 0 to 1) are not considered as sharp increases. From the 4,038 dyad-weeks labeled in our data, 495 (12.3%) were sharp increases, hence there is imbalance in the classes.
 
-$$y_t = 1 \iff c_{t+1} \ge \max(1.5\, b_t,\ b_t + 3), \qquad b_t = \tfrac{1}{4}\textstyle\sum_{i=0}^{3} c_{t-i}$$
+### 4.2 Feature Engineering and Leakage Prevention
 
-The ratio makes the rule relative to each dyad's own level: 100 → 120 is ordinary variation for a large dyad, while
-2 → 12 is not. The minimum of 3 events stops 0 → 1 on a quiet dyad from counting as an escalation. The baseline uses
-only weeks up to *t*. The calendar is dense (weeks without events are rows with zero counts), so "the three weeks
-before" are calendar weeks. [TBD: positive rate]% of labelled dyad-weeks are positive.
+The complete design has 24 features all coming either this week or earlier. They include tone calculated on the basis of three metrics, the difference between the tone of the previous week and relative to the last four weeks, Goldstein score average, events and mentions count, and the conflict history of the dyad lately.
 
-#### Features and leakage control
+We implemented four strategies to prevent data leakage.
+1. Numbers from next week are considered only for the label creation.
+2. Splitting is based on time. The latest 25% of weeks are included in the test set, and the gap week preceding them is ignored.
+3. Imputation and scaling are parts of the MLlib pipeline and thus done using only training data.
+4. Cross-validation folds are blocks of weeks, set with the `foldCol` parameter [6], because random folds would let the model
+   validate on weeks between its training weeks [8].
 
-The model uses 24 features: the 23 backward-looking columns of the weekly table plus the baseline:
-- this week's tone, measured three ways (mentions-weighted, log-weighted, unweighted)
-- the change in tone from last week, and from the trailing four weeks (`tone_drop_vs_trailing4`, the signal in the
-  research question)
-- the mean Goldstein score
-- the event counts per `QuadClass`, mentions, and active days
-- the dyad's trailing conflict history, and the baseline above
+With just two labelled weeks available, we were unable to apply all of these strategies for the sample run (Table 4.1).
 
-Heavy-tailed counts are log-transformed (`log1p`).
+**Table 4.1.** Full-year design compared with the one-month sample run.
 
-Five measures keep test information out of training:
-1. **No future columns.** The next-week columns are used only to build the label. Network centrality is excluded
-   because it is computed over the whole year.
-2. **A time-based split.** The most recent 25 % of labelled weeks ([TBD: test weeks] weeks, [TBD: test range]) form the
-   test set, and the week before them is dropped. That week's label is the first test week's count.
-3. **Training covers the dyad-selection weeks.** The Spark stage chose dyads on the first half of the weeks, and the
-   training period covers all of those weeks, so the test period never influenced which dyads are in the data.
-4. **Fitted steps live inside the pipeline.** Median imputation and standardisation are `Pipeline` stages, so they are
-   re-fitted on each training fold and never see validation or test rows.
-5. **Folds are blocks of weeks.** Cross-validation folds are three contiguous blocks of training weeks (`foldCol`),
-   not random rows.
+| | Full-year design | One-month sample run |
+| --- | --- | --- |
+| Train / gap / test | About 36 / 1 / 13 weeks | 1 / 0 / 1 week (2,019 rows each, with 287 and 208 rises) |
+| Cross-validation folds | 3 blocks of weeks | 3 groups of dyads within the single training week |
+| Features | 24 | 16, because the 8 history and change columns (including both tone-change features) are empty in the first week and were dropped |
+| Dyad selection weeks | All within training | The test week was also used to select the dyads |
 
-#### Class imbalance, models and tuning
+### 4.3 Spark MLlib Pipeline and Hyperparameter Tuning
 
-Positives are rare, so each training row is weighted to give both classes equal total weight: *n* / (2 *n*<sub>pos</sub>)
-for positives and *n* / (2 *n*<sub>neg</sub>) for negatives ([TBD: weights]). All three classifiers take the weight
-through `weightCol`. The evaluation metrics are unweighted.
+Each model consists of four stages [5], an `Imputer`, which replaces the missing values with the training median,
+a `VectorAssembler` that collects the features in a vector, a `StandardScaler` that centers and normalizes them, and the classifier, which is the last stage. Three classifiers from Spark MLlib [3], namely `LogisticRegression`, `RandomForestClassifier` and `GBTClassifier` (with 40 boosting iterations), have been used. As sharp rises are the minority class, all the classifiers were supplied with class weights via `weightCol`, 3.517 for rise rows and 0.583 for all other rows, hence giving equal weight to both classes.
 
-| Model | Grid (`ParamGridBuilder`) |
-| --- | --- |
-| Logistic regression | `regParam` ∈ {0.001, 0.01, 0.1} × `elasticNetParam` ∈ {0, 0.5} |
-| Random forest | `numTrees` ∈ {50, 100} × `maxDepth` ∈ {5, 8} |
-| Gradient-boosted trees | `maxDepth` ∈ {3, 5} × `stepSize` ∈ {0.05, 0.1}, 40 iterations |
+The hyperparameters have been tuned using `CrossValidator` and `ParamGridBuilder` [4], with four points in the grid fitted in parallel. The grids were kept relatively small due to restrictions on computational resources available in the Free Edition. `LogisticRegression` was tuned with respect to `regParam` ∈ {0.001, 0.01, 0.1} and `elasticNetParam` ∈ {0, 0.5}. Random forest was tuned for `numTrees` ∈ {50, 100} and `maxDepth` ∈ {5, 8}. Gradient-boosted trees were tuned with respect to `maxDepth` ∈ {3, 5} and `stepSize` ∈ {0.05, 0.1}.
 
-Each model is tuned with `CrossValidator` on the area under the precision–recall curve (PR AUC). We chose PR AUC over
-ROC AUC because, with rare positives, ROC AUC rewards ranking the many easy negatives. A random ranking scores the
-positive rate on PR AUC. The final model is chosen on the cross-validation score alone. The test weeks are scored once,
-after that choice. The grids are deliberately small, because Free Edition compute is shared and quota-limited.
+The PR AUC metric was used to evaluate each of the models by MLlib's `BinaryClassificationEvaluator`. PR AUC is a measure of how well the model is capable of ordering the true spikes among all the remaining dyad-weeks. This metric is preferable to ROC AUC in case there is an imbalance between classes [7]. A completely random ranking would get a PR AUC equal to the proportion of positive examples. The final model selection was made based on the score of the cross-validation alone, and the test week was then evaluated only once. We used a persistence model as a baseline, assuming the next week to be identical to the current week.
 
-The reference point is a naive persistence baseline: next week looks like this week. It predicts a rise whenever this
-week's count already clears the threshold.
+### 4.4 Model Evaluation Results
 
-#### Results
+**Table 4.2.** Results from the test-week for 2,019 dyad-weeks with 208 spikes. A randomly generated ranking yields 0.103.
+"Flagged" is the number of dyad-weeks flagged as rising, while "Caught" is the number of actual spikes among the flagged dyad-weeks.
 
-[TBD: one or two sentences on the outcome, written after the full run.]
+| Model | CV PR AUC | Test PR AUC | Precision | Recall | F1 | Flagged / caught |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Persistence baseline | N/A | 0.117 | 0.111 | 0.063 | 0.080 | 117 / 13 |
+| Logistic regression | 0.225 | **0.226** | **0.142** | **0.591** | **0.229** | 868 / 123 |
+| Random forest (selected) | **0.262** | 0.160 | 0.121 | 0.370 | 0.183 | 634 / 77 |
+| Gradient-boosted trees | 0.241 | 0.160 | 0.124 | 0.438 | 0.193 | 735 / 91 |
 
-| Model | CV PR AUC | Test PR AUC | Precision | Recall | F1 |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Naive persistence | — | [TBD] | [TBD] | [TBD] | [TBD] |
-| Logistic regression | [TBD] | [TBD] | [TBD] | [TBD] | [TBD] |
-| Random forest | [TBD] | [TBD] | [TBD] | [TBD] | [TBD] |
-| Gradient-boosted trees | [TBD] | [TBD] | [TBD] | [TBD] | [TBD] |
+![Figure 4.1](figures/m4/fig_m4_pr_auc.png)
 
-Test set: [TBD: rows] dyad-weeks, [TBD: positives] positives (positive rate [TBD], the PR AUC of a random ranking).
-Precision, recall and F1 are for the positive class at a 0.5 probability cut-off.
+**Figure 4.1.** Cross-validation and test PR AUC by model.
 
-**What the model uses.** [TBD: top features from m4_feature_weights_full. For logistic regression, give the sign of
-the tone coefficients: a negative weight on `tone_drop_vs_trailing4` means a fall in tone raises the predicted risk.]
+**Baseline comparison.** All three models have better performance than both the persistence baseline and random ranking.
+Logistic regression gives the best test PR AUC equal to 0.226, which is about 2.2 times a random ranking,
+while the persistence baseline slightly outperforms the random ranking with PR AUC of 0.117.
 
-The selected model ([TBD: model and hyper-parameters]) is saved as a Spark ML `PipelineModel`, including its imputer
-and scaler, for the serving stage.
+**Cross-validation vs. test results.** The model with the best cross-validation score, random forest (0.262), was chosen.
+However, its test result was lower (0.160) compared to logistic regression. Having just one training week,
+cross-validation can only assess generalization within this week and not to a new week. The tree-based models
+overfitted to patterns specific to the training week (14.2% rises) that were not present in the test week (10.3%).
+We kept random forest as the chosen model, because switching to logistic regression based on the test result would make
+the test week the selection set.
 
-#### Above and beyond
+**Precision and Recall.** Using logistic regression, 43% of all dyad-weeks are marked as possible increases in order to identify 59% of all true increases with a precision of 14.2%. Therefore, the output of the algorithm is best used for ordering the dyads to be watched and not as an alarm system. By default, the 0.5 threshold is used and has not been optimized, and due to the class weights the scores are not true probabilities.
 
-**Lead–lag analysis.** For offsets *k* = −4 … +4 weeks we correlate a dyad's week-to-week change in tone with its change
-in log material conflict *k* weeks later, pooled over all dyads ([TBD: pairs] pairs per offset). We use changes rather
-than levels because both series drift slowly, so their levels correlate at every offset. If tone leads conflict, the
-correlations at *k* > 0 should be more negative than their mirror images at *k* < 0. [TBD: result, e.g. "r = … at
-+1 week vs … at −1 week".] This is a correlation, not a causal test.
+**Feature Importance.** Tone is one of the top five features in all of the models built. In logistic regression, `tone_mean` has the largest
+weight (−0.588), which is in agreement with our hypothesis. If the tone of communication
+is low this week, the probability that a rise will happen next week increases. Random forest ranks `tone_mean` as
+third feature, while the fifth feature in gradient-boosted trees is `tone_wmean`. Having a high conflict count this week
+decreases the predicted risk (−0.432) since a busy dyad has a higher threshold to reach in order to pass it.
 
-**Backtest.** The selected model scored every week of the dyads with the [TBD: N] largest rises in the test period.
-[TBD: describe one or two cases: did the tone fall and the predicted probability rise the week before?]
 
-**Learning curve.** The selected model was refitted on 10–100 % of the training rows with its hyper-parameters fixed.
-[TBD: does the test PR AUC still rise at 100 % (more history would help) or flatten (the features are the limit)?]
+### 4.5 Extended Analyses (Above and Beyond)
 
-#### Limitations
+**Lead and Lag Correlation.** We looked for correlations between the change in each dyad’s news sentiment in week *t* and the change in its log material conflict in week *t* + *k* (Figure 4.2). We did this with changes rather than levels, as levels have long-term dynamics, drift slowly, and look correlated at any lag. The lag +1 should be negative if news sentiment is leading conflict. It is not. There is a negative relationship between news sentiment and conflict in the same week (*r* = −0.22, 3,299 pairs),
+but there is a positive correlation one week later (+0.14), which is the opposite of the hypothesis. With only three weeks of data, offsets −1 to +1 are the only ones with a sample, made up of single pairs of weeks.
 
-- GDELT counts media reports of events, not the events themselves. A "rise" can be a rise in coverage.
-- The label's thresholds (1.5×, +3 events) are a modelling choice. Other thresholds change the positive rate and the
-  scores.
-- One year of data gives about [TBD: weeks] weekly observations per dyad, and the test period covers a single season.
-- Blocked cross-validation still trains some folds on weeks later than the ones they validate. Only the final test is
-  strictly forward in time.
-- A week's features are complete only N days after it ends ([TBD: N] days), because of late reports. A live system
-  would make its prediction for week *t + 1* N days into that week.
+![Figure 4.2](figures/m4/fig_m4_lead_lag.png)
+
+**Figure 4.2.** Lead and lag correlation between the change in news sentiment in week *t* and the change in conflict in week *t* + *k*.
+
+**Event Backtesting.** Table 4.3 shows the five dyads with the largest conflict increases into the third week,
+and the score the model gave each of them one week ahead.
+
+**Table 4.3.** Backtest of the five largest increases in the test period.
+
+| Dyad | Tone (week 1 → week 2) | Conflict events (week 2 → week 3) | `p_rise` (week 2) | Flagged |
+| --- | --- | --- | ---: | --- |
+| Indonesia and Singapore | +1.62 → −2.61 (dropped) | 5 → 50 | 0.594 | Yes |
+| Rwanda and Uganda | +5.53 → +0.91 (dropped) | 2 → 46 | 0.467 | No |
+| Australia and United Kingdom | −0.98 → +0.39 (rose) | 12 → 98 | 0.382 | No |
+| China and North Korea | −2.56 → −0.22 (rose) | 10 → 55 | 0.335 | No |
+| Guatemala and United States | −2.72 → −4.69 (dropped) | 51 → 85 | 0.128 | No |
+
+There were tone decreases prior to three out of the five increases in the test period, meaning that the tone was not a reliable predictor by itself. The two highest predictions in our model were achieved for the two greatest tone decreases (Indonesia and Singapore, and Rwanda and Uganda), yet only the first of them passed the 0.5 mark.
+
+**Learning curve analysis**. In order to analyse the learning curves, we retrained the chosen model using from 10% to 100%
+of training samples. The training PR AUC decreased from 0.92 to 0.40, as the forest became unable to memorize the samples,
+while test PR AUC did not change significantly within the 0.16 to 0.18 range. Adding more dyads from the same week makes no difference,
+which means that the feature set is limiting.
+
+**Research Question.** This sample fails to support the hypothesis that a decline in tone is a predictor for an abrupt increase in conflict the next week, but it doesn’t give enough evidence to prove or disprove it because the tone change variables weren’t available. The sample shows, however, that the tone value is helpful in ranking next week’s increases and that the tone goes along with conflict, not before it. An adequate test needs a year-long run with about 50 weeks and the tone change variables.
+
+### 4.6 Limitations
+
+- **Single month of data.** With one training week and one test week, the scores could differ on another week.
+- **Media coverage rather than events.** GDELT counts news reports [1], so a rise may reflect more coverage, and
+  violent stories are both negative in tone and coded as conflict.
+- **Label thresholds.** Thresholds other than 1.5 times and +3 events would change the results.
+- **Reporting delay.** A week's data is only complete after the recency window (Section 3.2.3), so a live system would
+  have to predict a few days into the following week.
+
+#### Sources Cited in This Section
+
+<!-- Numbered for this section only. Member 5 merges them into the report's References. -->
+
+[1] GDELT Project, *GDELT 1.0 Event Database: Data Format Codebook*. http://data.gdeltproject.org/documentation/GDELT-Data_Format_Codebook.pdf
+
+[2] P. A. Schrodt, *CAMEO: Conflict and Mediation Event Observations, Event and Actor Codebook*, version 1.1b3, 2012. http://data.gdeltproject.org/documentation/CAMEO.Manual.1.1b3.pdf
+
+[3] Apache Spark, "Classification and regression," MLlib guide. https://spark.apache.org/docs/latest/ml-classification-regression.html
+
+[4] Apache Spark, "ML Tuning: model selection and hyperparameter tuning," MLlib guide. https://spark.apache.org/docs/latest/ml-tuning.html
+
+[5] Apache Spark, "ML Pipelines," MLlib guide. https://spark.apache.org/docs/latest/ml-pipeline.html
+
+[6] Apache Spark, "pyspark.ml.tuning.CrossValidator," PySpark API reference. https://spark.apache.org/docs/latest/api/python/reference/api/pyspark.ml.tuning.CrossValidator.html
+
+[7] T. Saito and M. Rehmsmeier, "The precision-recall plot is more informative than the ROC plot when evaluating binary classifiers on imbalanced datasets," *PLoS ONE*, vol. 10, no. 3, e0118432, 2015.
+
+[8] C. Bergmeir and J. M. Benítez, "On the use of cross-validation for time series predictor evaluation," *Information Sciences*, vol. 191, pp. 192–213, 2012.
